@@ -1,7 +1,5 @@
 # API catalog
 
-Browse all APIs.
-
 ::highlight
 **Share your feedback about beta APIs**
 

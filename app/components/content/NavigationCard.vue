@@ -33,11 +33,13 @@ export type { NavigationCardChip }
  *   appended for off-platform URLs; icon inherits link colour);
  *   title trailing external icon is omitted in that case. Without supporting-text,
  *   off-platform cards still show the title trailing icon unless
- *   `hide-external-icon` is set. The trailing icon is deliberately quiet:
- *   `x-small`, `--color-placeholder` at rest, brightening to `--color-subtle`
- *   on card hover / keyboard focus. In equal-height grids, supporting-text is
- *   bottom-aligned (`margin-block-start: auto`) with a Codex **minimum**
- *   `--spacing-50` (8px) from the description via `padding-block-start`.
+ *   `hide-external-icon` is set. The trailing icon sits directly after the
+ *   title text (the title does not grow to fill the row) and is deliberately
+ *   quiet: `small` (16px), `--color-placeholder` at rest, brightening to
+ *   `--color-subtle` on card hover / keyboard focus. In equal-height grids,
+ *   supporting-text is bottom-aligned (`margin-block-start: auto`) with a
+ *   Codex **minimum** `--spacing-50` (8px) from the description via
+ *   `padding-block-start`.
  *   When converting from prose, **keep the technical writer’s supporting-text
  *   / link labels** — do not rewrite them
  * - **Link-only variant:** when the card has a `url` and `supporting-text`
@@ -424,7 +426,7 @@ function resolveChipIcon( chip: NavigationCardChip ): Icon | undefined {
 						>
 							<CdxIcon
 								:icon="resolvedTrailingIcon!"
-								size="x-small"
+								size="small"
 							/>
 						</span>
 					</div>
@@ -700,13 +702,16 @@ function resolveChipIcon( chip: NavigationCardChip ): Icon | undefined {
 }
 
 /*
- * Trailing external-link icon: deliberately quiet. `x-small` (12px) icon,
- * placeholder colour at rest, brightening to subtle on card hover or keyboard
- * focus. Centred on the first title line: (24px line-height − 12px icon) / 2
- * = 6px; keeps it aligned when the title wraps.
+ * Trailing external-link icon: `small` (16px) icon, placeholder colour at
+ * rest, brightening to subtle on card hover or keyboard focus. It sits
+ * directly after the title text because the title does not grow (see
+ * `.navigation-card__title`). Centred on the first title line:
+ * (24px line-height − 16px icon) / 2 = 4px; keeps it aligned when the title
+ * wraps. `flex-shrink: 0` stops long titles from squashing the icon.
  */
 .navigation-card__title-icon--trailing {
-	padding-block-start: 6px;
+	flex-shrink: 0;
+	padding-block-start: 4px;
 	color: var( --color-placeholder );
 	transition: color var( --transition-duration-base ) var( --transition-timing-function-system );
 }
@@ -725,7 +730,12 @@ function resolveChipIcon( chip: NavigationCardChip ): Icon | undefined {
 
 .navigation-card__title {
 	display: flex;
-	flex: 1 1 auto;
+	/*
+	 * Shrink-only (no grow): the title is as wide as its content, so the
+	 * trailing external icon sits right next to the title text. Long titles
+	 * still shrink and wrap (`min-inline-size: 0`, `overflow-wrap: anywhere`).
+	 */
+	flex: 0 1 auto;
 	align-items: flex-start;
 	gap: var( --spacing-25 );
 	min-inline-size: 0;

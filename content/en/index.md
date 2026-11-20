@@ -16,7 +16,7 @@ The technology behind [Wikipedia](https://www.wikipedia.org/) and [other Wikimed
 ## What would you like to do?
 
 :::navigation-card-grid{columns="2"}
-::navigation-card{url="/get-started/wiki-content" title="Use free knowledge" leading-icon="book" description="Get Wikipedia articles, media files, dictionary entries, and other content to use in your projects and apps."}
+::navigation-card{url="/get-started/wiki-content" title="Use free knowledge in your apps" leading-icon="book" description="Get Wikipedia articles, media files, dictionary entries, and other content to use in your projects and apps."}
 ::
 
 ::navigation-card{url="/get-started/open-data" title="Work with open data" leading-icon="labFlask" description="Use Wikimedia data to inform research, support machine learning, and create visualizations."}

@@ -107,7 +107,6 @@ export const SECTION_NAVIGATION_BY_MAIN_NAVIGATION_ID = {
 				items: [
 					{ id: 'get-started-overview', messageKey: 'section-nav-overview', href: '/get-started' },
 					{ id: 'learn-about-wikimedia', messageKey: 'section-nav-get-started-learn-about-wikimedia', href: '/get-started/about-wikimedia' },
-					{ id: 'tutorials', messageKey: 'Learn with tutorials', href: '/get-started/tutorials' }
 				]
 			},
 			{
@@ -125,7 +124,7 @@ export const SECTION_NAVIGATION_BY_MAIN_NAVIGATION_ID = {
 				titleMessageKey: 'Explore',
 				items: [
 					{ id: 'explore-featured-apps', messageKey: 'Browse featured apps', href: '/get-started/featured-apps' },
-					{ id: 'catalog', messageKey: 'Browse APIs', href: '/apis/catalog' }
+					{ id: 'tutorials', messageKey: 'Learn with tutorials', href: '/get-started/tutorials' }
 				]
 			},
 		]

@@ -1,35 +1,40 @@
+---
+onThisPage: false
+---
+
 # Get started
 
 Welcome to the Wikimedia Developer Portal! Start here to learn about building with content and data from Wikipedia and other Wikimedia projects.
 
-:::navigation-card-grid
-::navigation-card{url="/get-started/about-wikimedia" title="New to Wikimedia?" description="Read the introduction to Wikimedia projects and technology."}
+::highlight
+**New to Wikimedia?**
+
+[Read the introduction to Wikimedia projects and technology.](/get-started/about-wikimedia)
 ::
 
-::navigation-card{url="/get-started/tutorials" title="Learn with tutorials" description="Follow step-by-step guides to learn the basics of building with Wikimedia."}
-::
-:::
+## [Use Wikimedia content in your apps](/get-started/wiki-content)
 
-## Start building
+Get Wikipedia articles, media files, dictionary entries, and other content to use in your projects and apps.
 
-:::navigation-card-grid
-::navigation-card{url="/get-started/wiki-content" title="Use Wikimedia content" description="Get Wikipedia articles, media files, dictionary entries, and other content to use in your projects and apps."}
-::
+## [Work with Wikimedia data](/get-started/open-data)
 
-::navigation-card{url="/get-started/open-data" title="Work with Wikimedia data" description="Use Wikimedia data to inform research, support machine learning, and create visualizations."}
-::
+Use Wikimedia data to inform research, support machine learning, and create visualizations.
 
-::navigation-card{url="/get-started/tools-and-bots" title="Build for Wikimedia communities" description="Create tools, bots, and features that support wiki readers and contributors."}
-::
+## [Build for Wikimedia communities](/get-started/tools-and-bots)
 
-::navigation-card{url="/get-started/commercial" title="Build for commercial use cases" description="Get high-volume access to Wikimedia content and data using enterprise APIs and services."}
-::
-:::
+Create tools, bots, and features that support wiki readers and contributors.
+
+## [Build for commercial use cases](/get-started/commercial)
+
+Get high-volume access to Wikimedia content and data using enterprise APIs and services.
 
 ## Explore
 
 :::navigation-card-grid
 ::navigation-card{url="/get-started/featured-apps" title="Browse featured apps" description="See examples of apps and data visualizations built with Wikimedia content and data."}
+::
+
+::navigation-card{url="/get-started/tutorials" title="Learn with tutorials" description="Follow step-by-step guides to learn the basics of building with Wikimedia."}
 ::
 
 ::navigation-card{url="/apis/catalog" title="Browse APIs" description="Browse APIs by project and use case."}
