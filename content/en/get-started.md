@@ -22,7 +22,7 @@ Use Wikimedia data to inform research, support machine learning, and create visu
 
 ## [Build for Wikimedia communities](/get-started/tools-and-bots)
 
-Create tools, bots, and features that support wiki readers and contributors.
+Create tools, bots, and features that support wiki contributors and readers.
 
 ## [Build for commercial use cases](/get-started/commercial)
 

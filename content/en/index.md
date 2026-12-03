@@ -22,7 +22,7 @@ The technology behind [Wikipedia](https://www.wikipedia.org/) and [other Wikimed
 ::navigation-card{url="/get-started/open-data" title="Work with open data" leading-icon="labFlask" description="Use Wikimedia data to inform research, support machine learning, and create visualizations."}
 ::
 
-::navigation-card{url="/get-started/tools-and-bots" title="Build for Wikimedia communities" leading-icon="robot" description="Create tools, bots, and features that support wiki readers and contributors."}
+::navigation-card{url="/get-started/tools-and-bots" title="Build for Wikimedia communities" leading-icon="robot" description="Create tools, bots, and features that support wiki contributors and readers."}
 ::
 
 ::navigation-card{url="/get-started/commercial" title="Build for commercial use cases" title-logo="wikimediaEnterprise" description="Get high-volume access to Wikimedia content and data using enterprise APIs and services."}

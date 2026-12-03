@@ -1,9 +1,9 @@
 # Build for Wikimedia communities
 
-Support wiki readers and contributors by creating wiki features, running bots, and building tools.
+Support wiki contributors and readers by creating wiki features, running bots, and building tools.
 
 ::highlight
-[**Browse tools for readers and contributors**](https://toolhub.wikimedia.org/)
+[**Browse tools for contributors and readers**](https://toolhub.wikimedia.org/)
 
 Visit the catalog of tools on Toolhub, share your tools, and help maintain tool metadata.
 ::
