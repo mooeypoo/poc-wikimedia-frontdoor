@@ -155,10 +155,16 @@ export const SECTION_NAVIGATION_BY_MAIN_NAVIGATION_ID = {
 				items: [
 					{ id: 'contribute-overview', messageKey: 'section-nav-overview', href: '/contribute' },
 					{ id: 'learn-how-contributing-works', messageKey: 'section-nav-contribute-learn-how-contributing-works', href: '/contribute/learn' },
-					{ id: 'contribute-by-topic', messageKey: 'section-nav-contribute-contribute-by-topic', href: '/contribute/by-topic' },
-					{ id: 'contribute-by-programming-language', messageKey: 'section-nav-contribute-contribute-by-programming-language', href: '/contribute/by-language' },
-					{ id: 'search-all-projects', messageKey: 'section-nav-contribute-search-all-projects', href: '/contribute/search' },
 					{ id: 'dp', messageKey: 'Contribute to the Developer Portal', href: '/contribute/dev-portal' },
+				]
+			},
+			{
+				id: 'projects',
+				titleMessageKey: 'Find a project',
+				items: [
+					{ id: 'contribute-by-topic', messageKey: 'Browse by topic', href: '/contribute/by-topic' },
+					{ id: 'contribute-by-programming-language', messageKey: 'Browse by programming language', href: '/contribute/by-language' },
+					{ id: 'search-all-projects', messageKey: 'section-nav-contribute-search-all-projects', href: '/contribute/search' },
 				]
 			},
 		]
@@ -171,7 +177,7 @@ export const SECTION_NAVIGATION_BY_MAIN_NAVIGATION_ID = {
 				titleMessageKey: 'nav-get-help',
 				items: [
 					{ id: 'get-help-overview', messageKey: 'section-nav-overview', href: '/get-help' },
-					{ id: 'get-help-about', messageKey: 'section-nav-get-help-about', href: '/get-help/about' }
+					{ id: 'get-help-about', messageKey: 'section-nav-get-help-about', href: '/about' }
 				]
 			}
 		]
