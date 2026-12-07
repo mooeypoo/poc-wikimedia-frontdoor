@@ -9,13 +9,13 @@ Ready to make your first request? [**Read the quick start guide →**](/apis/qui
 ## Learn best practices
 
 :::navigation-card-grid
-::navigation-card{url="/apis/overview" title="Make requests" description="Learn about best practices for making API requests."}
+::navigation-card{url="/apis/requests" title="Make requests" description="Learn about best practices for making API requests."}
 ::
 
-::navigation-card{url="/apis/reuse" title="Reuse free content" description="Follow guidelines for using Wikimedia content in your apps and projects."}
+::navigation-card{url="/apis/licensing" title="Reuse free content" description="Follow guidelines for using Wikimedia content in your apps and projects."}
 ::
 
-::navigation-card{url="/apis/auth" title="Authenticate" description="Make API requests using a Wikimedia account."}
+::navigation-card{url="/apis/authentication" title="Authenticate" description="Make API requests using a Wikimedia account."}
 ::
 :::
 
@@ -51,7 +51,7 @@ Ready to make your first request? [**Read the quick start guide →**](/apis/qui
 ::navigation-card{url="/apis/rate-limits" title="Rate limits" description="Review the access policy, and learn how to get higher limits."}
 ::
 
-::navigation-card{url="/apis/stability" title="Versioning and stability" description="Learn how to navigate different versions and statuses."}
+::navigation-card{url="/apis/versioning" title="Versioning and stability" description="Learn how to navigate different versions and statuses."}
 ::
 
 ::navigation-card{url="/apis/changelog" title="Changelog" description="See recent changes to Wikimedia APIs."}

@@ -1,4 +1,4 @@
-# Using free content
+# Licensing and attribution
 
 Articles on Wikipedia and content on other Wikimedia projects are licensed under a variety of free licenses, including Creative Commons licenses and others. You're free to use, remix, and distribute Wikimedia content as long as you follow the licensing requirements.
 

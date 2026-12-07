@@ -18,6 +18,6 @@ Choose a project to contribute to based on programming language.
 
 Search all Wikimedia open source software projects.
 
-## [Contribute to the Developer Portal](/contribute/dev-portal)
+## [Contribute to the Developer Portal](/contribute/developer-portal)
 
 Contribute to the documentation on the Developer Portal, the code behind the side, or help translate the site into your language.

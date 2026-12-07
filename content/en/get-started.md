@@ -9,22 +9,22 @@ Welcome to the Wikimedia Developer Portal! Start here to learn about building wi
 ::highlight
 **New to Wikimedia?**
 
-[Read the introduction to Wikimedia projects and technology.](/get-started/about-wikimedia)
+[Read the introduction to Wikimedia projects and technology.](/get-started/about)
 ::
 
-## [Use Wikimedia content in your apps](/get-started/wiki-content)
+## [Use Wikimedia content in your apps](/get-started/content)
 
 Get Wikipedia articles, media files, dictionary entries, and other content to use in your projects and apps.
 
-## [Work with Wikimedia data](/get-started/open-data)
+## [Work with Wikimedia data](/get-started/data)
 
 Use Wikimedia data to inform research, support machine learning, and create visualizations.
 
-## [Build for Wikimedia communities](/get-started/tools-and-bots)
+## [Build for Wikimedia communities](/get-started/communities)
 
 Create tools, bots, and features that support wiki contributors and readers.
 
-## [Build for commercial use cases](/get-started/commercial)
+## [Build for commercial use cases](/get-started/commercial-use)
 
 Get high-volume access to Wikimedia content and data using enterprise APIs and services.
 

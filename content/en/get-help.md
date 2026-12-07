@@ -1,3 +1,7 @@
+---
+sidebar: false
+---
+
 # Get help
 
 Because the Wikimedia technical ecosystem is complex and distributed, you can find help and support in many different locations and formats.

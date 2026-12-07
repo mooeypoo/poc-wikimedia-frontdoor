@@ -61,4 +61,4 @@ Learn about machine learning models used by Wikimedia projects.
 
 ## High-volume and commercial access
 
-Wikimedia Enterprise offers high-volume access to Wikimedia data and service agreements designed for commercial applications. Try a free account for researchers and Wikimedia communities. [Learn more about Wikimedia Enterprise.](/get-started/commercial)
+Wikimedia Enterprise offers high-volume access to Wikimedia data and service agreements designed for commercial applications. Try a free account for researchers and Wikimedia communities. [Learn more about Wikimedia Enterprise.](/get-started/commercial-use)

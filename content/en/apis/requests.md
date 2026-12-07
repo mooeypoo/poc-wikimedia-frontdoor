@@ -40,7 +40,7 @@ Wikimedia APIs use HTTP status codes to indicate the success or failure of a req
 
 ## Authentication
 
-Authenticating an API request allows you to access resources and perform actions using a Wikimedia account. Wikimedia APIs require authentication for write requests. [Learn more about authentication.](/apis/auth)
+Authenticating an API request allows you to access resources and perform actions using a Wikimedia account. Wikimedia APIs require authentication for write requests. [Learn more about authentication.](/apis/authentication)
 
 ## Rate limits
 

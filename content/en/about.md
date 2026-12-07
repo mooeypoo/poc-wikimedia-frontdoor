@@ -1,3 +1,7 @@
+---
+sidebar: false
+---
+
 # About the Developer Portal
 
 This site is an internal prototype of version 2 of [developer.wikimedia.org](https://developer.wikimedia.org/).

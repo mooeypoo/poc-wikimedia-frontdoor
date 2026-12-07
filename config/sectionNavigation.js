@@ -62,7 +62,7 @@ export const SECTION_NAVIGATION_BY_MAIN_NAVIGATION_ID = {
 				items: [
 					{ id: 'wikimedia-api-modules', messageKey: 'explorer-side-nav-wikimedia-api-modules', href: '/explorer' },
 					{ id: 'enterprise-apis', messageKey: 'explorer-side-nav-enterprise-apis', href: '/explorer/enterprise' },
-					{ id: 'clients', messageKey: 'Client libraries', href: '/apis/libraries' },
+					{ id: 'clients', messageKey: 'Client libraries', href: '/apis/client-libraries' },
 					{
 						// Stays hidden: the "Enterprise APIs" entry above now renders the
 						// bespoke viewer itself (ENTERPRISE_EXPLORER_USE_CUSTOM_VIEWER in
@@ -80,9 +80,9 @@ export const SECTION_NAVIGATION_BY_MAIN_NAVIGATION_ID = {
 				id: 'requests',
 				titleMessageKey: 'Guides',
 				items: [
-					{ id: 'requests-overview', messageKey: 'Making requests', href: '/apis/overview' },
-					{ id: 'requests-overview', messageKey: 'Using free content', href: '/apis/reuse' },
-					{ id: 'auth-overview', messageKey: 'Authentication', href: '/apis/auth' },
+					{ id: 'requests-overview', messageKey: 'Making requests', href: '/apis/requests' },
+					{ id: 'requests-overview', messageKey: 'Licensing and attribution', href: '/apis/licensing' },
+					{ id: 'auth-overview', messageKey: 'Authentication', href: '/apis/authentication' },
 					{ id: 'troubleshooting', messageKey: 'Troubleshooting', href: '/apis/troubleshooting' },
 				]
 			},
@@ -92,7 +92,7 @@ export const SECTION_NAVIGATION_BY_MAIN_NAVIGATION_ID = {
 				items: [
 					{ id: 'rate-limits', messageKey: 'Rate limits', href: '/apis/rate-limits' },
 					{ id: 'changelog', messageKey: 'explorer-side-nav-changelog', href: '/apis/changelog' },
-					{ id: 'stability-policy', messageKey: 'Versioning and stability', href: '/apis/stability' },
+					{ id: 'stability-policy', messageKey: 'Versioning and stability', href: '/apis/versioning' },
 					{ id: 'policies', messageKey: 'Policies', href: '/apis/policies' }
 				]
 			}
@@ -106,16 +106,16 @@ export const SECTION_NAVIGATION_BY_MAIN_NAVIGATION_ID = {
 				titleMessageKey: 'nav-get-started',
 				items: [
 					{ id: 'get-started-overview', messageKey: 'section-nav-overview', href: '/get-started' },
-					{ id: 'learn-about-wikimedia', messageKey: 'section-nav-get-started-learn-about-wikimedia', href: '/get-started/about-wikimedia' },
+					{ id: 'learn-about-wikimedia', messageKey: 'section-nav-get-started-learn-about-wikimedia', href: '/get-started/about' },
 				]
 			},
 			{
 				id: 'for-communities',
 				titleMessageKey: 'Start building',
 				items: [
-					{ id: 'community-overview', messageKey: 'Use Wikimedia content', href: '/get-started/wiki-content' },
-					{ id: 'access-open-data', messageKey: 'Work with Wikimedia data', href: '/get-started/open-data' },
-					{ id: 'commercial-use-cases', messageKey: 'Build for Wikimedia communities', href: '/get-started/tools-and-bots' },
+					{ id: 'community-overview', messageKey: 'Use Wikimedia content', href: '/get-started/content' },
+					{ id: 'access-open-data', messageKey: 'Work with Wikimedia data', href: '/get-started/data' },
+					{ id: 'commercial-use-cases', messageKey: 'Build for Wikimedia communities', href: '/get-started/communities' },
 					{ id: 'commercial', messageKey: 'Build for commercial use cases', href: '/get-started/commercial' }
 				]
 			},
@@ -155,7 +155,7 @@ export const SECTION_NAVIGATION_BY_MAIN_NAVIGATION_ID = {
 				items: [
 					{ id: 'contribute-overview', messageKey: 'section-nav-overview', href: '/contribute' },
 					{ id: 'learn-how-contributing-works', messageKey: 'section-nav-contribute-learn-how-contributing-works', href: '/contribute/learn' },
-					{ id: 'dp', messageKey: 'Contribute to the Developer Portal', href: '/contribute/dev-portal' },
+					{ id: 'dp', messageKey: 'Contribute to the Developer Portal', href: '/contribute/developer-portal' },
 				]
 			},
 			{
@@ -176,9 +176,7 @@ export const SECTION_NAVIGATION_BY_MAIN_NAVIGATION_ID = {
 				id: 'get-help',
 				titleMessageKey: 'nav-get-help',
 				items: [
-					{ id: 'get-help-overview', messageKey: 'section-nav-overview', href: '/get-help' },
-					{ id: 'get-help-about', messageKey: 'section-nav-get-help-about', href: '/about' }
-				]
+					{ id: 'get-help-overview', messageKey: 'section-nav-overview', href: '/get-help' }				]
 			}
 		]
 	}
