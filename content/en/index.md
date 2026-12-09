@@ -31,7 +31,7 @@ The technology behind [Wikipedia](https://www.wikipedia.org/) and [other Wikimed
 ::::
 
 :::::landing-band{variant="apis"}
-## Build and learn with Wikimedia APIs
+## Discover global information trends
 
 ::::landing-api-demo{explore-href="/" explore-label="Explore Wikimedia APIs"}
 Query analytics, articles, media, page history, and more across languages. Send requests and inspect responses right in your browser.

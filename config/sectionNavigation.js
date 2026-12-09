@@ -91,9 +91,9 @@ export const SECTION_NAVIGATION_BY_MAIN_NAVIGATION_ID = {
 				titleMessageKey: 'explorer-side-nav-resources-title',
 				items: [
 					{ id: 'rate-limits', messageKey: 'Rate limits', href: '/apis/rate-limits' },
-					{ id: 'changelog', messageKey: 'explorer-side-nav-changelog', href: '/apis/changelog' },
+					{ id: 'policies', messageKey: 'Policies', href: '/apis/policies' },
 					{ id: 'stability-policy', messageKey: 'Versioning and stability', href: '/apis/versioning' },
-					{ id: 'policies', messageKey: 'Policies', href: '/apis/policies' }
+					{ id: 'changelog', messageKey: 'explorer-side-nav-changelog', href: '/apis/changelog' },
 				]
 			}
 		]
@@ -116,7 +116,7 @@ export const SECTION_NAVIGATION_BY_MAIN_NAVIGATION_ID = {
 					{ id: 'community-overview', messageKey: 'Use Wikimedia content', href: '/get-started/content' },
 					{ id: 'access-open-data', messageKey: 'Work with Wikimedia data', href: '/get-started/data' },
 					{ id: 'commercial-use-cases', messageKey: 'Build for Wikimedia communities', href: '/get-started/communities' },
-					{ id: 'commercial', messageKey: 'Build for commercial use cases', href: '/get-started/commercial' }
+					{ id: 'commercial', messageKey: 'Build for commercial use cases', href: '/get-started/commercial-use' }
 				]
 			},
 			{

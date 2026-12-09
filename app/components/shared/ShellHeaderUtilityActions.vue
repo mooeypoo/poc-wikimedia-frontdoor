@@ -522,28 +522,6 @@ function handleCollapsedSearchClick( event: MouseEvent ): void {
 			</div>
 		</div>
 
-		<span
-			v-show="!isUtilityCollapsed"
-			class="shell-header-utility-actions__session"
-		>
-			<NuxtLink
-				v-if="isLoggedIn && username"
-				:to="accountPath"
-				class="shell-header-utility-actions__account-link"
-				:aria-label="headerAuthLinkAccessibleLabel"
-			>
-				<bdi>{{ username }}</bdi>
-			</NuxtLink>
-			<a
-				v-else
-				href="#"
-				class="shell-header-utility-actions__login-link"
-				@click.prevent="login()"
-			>
-				{{ loginLinkLabel }}
-			</a>
-		</span>
-
 		<CdxMenuButton
 			v-show="isUtilityCollapsed"
 			ref="utilityMenuButtonRef"

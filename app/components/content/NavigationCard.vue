@@ -22,7 +22,7 @@ export type { NavigationCardChip }
  *   **`--spacing-75` (12px)** inset around the image per Figma Portrait card
  * - Outlined style: transparent background with a visible
  *   `--border-color-base` border; the border darkens to
- *   `--border-color-interactive` on hover when the card is a link
+ *   `--border-color-interactive` on hover when the whole card is a link
  * - Exploratory **4px** radius (`--fd-explorer-controls-surface-border-radius`)
  * - Optional **top** / **leading** title icons (Codex allowlist)
  * - Optional **title-logo** — allowlisted monochrome brand SVG
@@ -58,10 +58,19 @@ export type { NavigationCardChip }
  *   named slot, or the **default slot** (prefer default slot inside grids —
  *   MDC named slots do not nest under `:::navigation-card-grid`)
  *
- * **Click target:** When `url` is set, a stretched link covers the card so the
- * whole surface navigates. Description / supporting-text links may still be
- * interactive via higher `z-index` + `pointer-events` — valid HTML, no nested
- * `<a>`. ProseA external icons are suppressed inside descriptions.
+ * **Click target:**
+ * - When `url` is set and **no supporting-text link is rendered**, a stretched
+ *   link covers the card so the whole surface navigates. Description links
+ *   may still be interactive via higher `z-index` + `pointer-events` — valid
+ *   HTML, no nested `<a>`. ProseA external icons are shown inside descriptions
+ *   for external links (icon inherits the link colour, like supporting-text
+ *   links).
+ * - When `url` **and** `supporting-text` are set (the supporting-text renders
+ *   as a link), the stretched link is **not** rendered: only the
+ *   supporting-text link is clickable. The card itself is non-interactive
+ *   (no pointer cursor, no hover border, no card-level focus ring). A custom
+ *   `#supporting-text` slot is left as authored, so in that case the card
+ *   keeps the whole-card click target.
  *
  * Title, description, chip labels, and supporting-text are content strings
  * (`<bdi>`), not banana-i18n — see ARCHITECTURE.md → Navigation card.
@@ -84,7 +93,8 @@ const props = withDefaults( defineProps<{
 	/**
 	 * Optional Codex Card supporting-text. When `url` is set, rendered as a
 	 * Codex Link (Link mixin tokens) to the same destination (with external
-	 * icon when off-platform). Content string — BiDi-isolated. Preserve
+	 * icon when off-platform) — and in that case it is the ONLY clickable
+	 * part of the card. Content string — BiDi-isolated. Preserve
 	 * technical-writer labels when converting from prose.
 	 */
 	supportingText?: string
@@ -182,7 +192,7 @@ const isInternalLink = computed( () => {
 	return props.url.startsWith( '/' )
 } )
 
-/** Stretched-link tag: NuxtLink for internal paths, `<a>` for absolute URLs. */
+/** Link tag: NuxtLink for internal paths, `<a>` for absolute URLs. */
 const stretchedLinkTag = computed( () => {
 	if ( isInternalLink.value ) {
 		return NuxtLink
@@ -221,6 +231,15 @@ const showSupportingTextAsLink = computed( () =>
 	isLink.value &&
 	props.supportingText.trim().length > 0 &&
 	!slots[ 'supporting-text' ]
+)
+
+/**
+ * Whether the whole card surface is a click target (stretched link rendered).
+ * When the supporting-text is rendered as a link, ONLY that link is clickable,
+ * so the stretched link is skipped.
+ */
+const isWholeCardClickable = computed( () =>
+	isLink.value && !showSupportingTextAsLink.value
 )
 
 /**
@@ -310,7 +329,7 @@ function resolveChipIcon( chip: NavigationCardChip ): Icon | undefined {
 	<div
 		class="navigation-card"
 		:class="{
-			'navigation-card--is-link': isLink,
+			'navigation-card--is-link': isWholeCardClickable,
 			'navigation-card--has-media': hasMedia,
 			'navigation-card--link-only': isLinkOnly
 		}"
@@ -318,10 +337,12 @@ function resolveChipIcon( chip: NavigationCardChip ): Icon | undefined {
 		<!--
 			Stretched link: whole-card click without wrapping body in <a>, so
 			description may contain inline links (Wikidata) without nested anchors.
+			Not rendered when supporting-text is a link — then only that link
+			is clickable.
 		-->
 		<component
 			:is="stretchedLinkTag"
-			v-if="isLink"
+			v-if="isWholeCardClickable"
 			v-bind="stretchedLinkBind"
 			class="navigation-card__stretched-link"
 		>
@@ -522,6 +543,10 @@ function resolveChipIcon( chip: NavigationCardChip ): Icon | undefined {
  * keeps the base `--spacing-75` padding on all four sides; the extra spacing
  * rules that exist for title / description / chips are neutralised below so
  * nothing adds uneven space around the text.
+ *
+ * Since only the supporting-text link is clickable (no stretched link), the
+ * link keeps its standard Codex Link hover / active styling so it still
+ * reads as interactive.
  */
 .navigation-card--link-only {
 	inline-size: fit-content;
@@ -552,24 +577,6 @@ function resolveChipIcon( chip: NavigationCardChip ): Icon | undefined {
 	/* No description above: drop bottom-pinning and the minimum gap. */
 	margin-block-start: 0;
 	padding-block-start: 0;
-}
-
-/*
- * The whole card is the hit target in this mode, so the link label has no
- * hover treatment of its own: it uses the same colour as card descriptions
- * (`--color-subtle`) in every state (rest, visited, hover, active) and never
- * underlines. The external icon inherits this colour. The card border still
- * responds to hover / focus. Higher specificity than the base link rules,
- * which come later.
- */
-.navigation-card--link-only .navigation-card__supporting-text-link,
-.navigation-card--link-only .navigation-card__supporting-text-link:visited,
-.navigation-card--link-only .navigation-card__supporting-text-link:hover,
-.navigation-card--link-only .navigation-card__supporting-text-link:visited:hover,
-.navigation-card--link-only .navigation-card__supporting-text-link:active,
-.navigation-card--link-only .navigation-card__supporting-text-link:visited:active {
-	color: var( --color-subtle );
-	text-decoration: var( --text-decoration-none );
 }
 
 /*
@@ -779,11 +786,14 @@ function resolveChipIcon( chip: NavigationCardChip ): Icon | undefined {
 }
 
 /*
- * Card already shows a trailing external icon for off-platform destinations.
- * Suppress ProseA’s inline external glyph inside description links (e.g. Wikidata).
+ * External icons on links inside descriptions (rendered by ProseA, e.g.
+ * Wikidata links) are shown, matching the supporting-text link. The icon
+ * inherits the link colour (including hover / visited / active states) and
+ * never shrinks away from the link text.
  */
 .navigation-card__description :deep( .prose-link__external-icon ) {
-	display: none;
+	flex: 0 0 auto;
+	color: inherit;
 }
 
 .navigation-card__supporting-text {
@@ -820,6 +830,7 @@ function resolveChipIcon( chip: NavigationCardChip ): Icon | undefined {
 	color: var( --color-link );
 	border-radius: var( --border-radius-base );
 	text-decoration: var( --text-decoration-none );
+	cursor: pointer;
 }
 
 .navigation-card__supporting-text-link:visited {
@@ -895,6 +906,11 @@ function resolveChipIcon( chip: NavigationCardChip ): Icon | undefined {
 	display: none;
 }
 
+/*
+ * `--is-link` is only applied when the whole card is clickable (stretched
+ * link rendered). Cards whose supporting-text is the link stay
+ * non-interactive at the card level: no pointer cursor, no hover border.
+ */
 .navigation-card--is-link {
 	cursor: pointer;
 }

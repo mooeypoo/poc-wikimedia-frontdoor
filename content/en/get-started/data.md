@@ -1,19 +1,34 @@
 # Work with Wikimedia data
 
-Explore open data that you can use in research and machine learning.
+Explore open data that you can use in research, analysis, and machine learning. [Read the introduction to Wikimedia data.](https://meta.wikimedia.org/wiki/Special:MyLanguage/Research:Data_introduction)
 
 ## Build datasets with Wikimedia content
 
-Access multilingual Wikimedia content to build datasets for AI training, machine learning, and research.
+Access multilingual Wikimedia content to build datasets for AI training, machine learning, and research. [Learn more about available projects and languages.](/get-started/about)
 
 :::navigation-card-grid
-::navigation-card{url="https://dumps.wikimedia.org/other/mediawiki_content_history/readme.html" title="Download content in source format" description="Get bulk downloads of content in editable wikitext format."}
+::navigation-card{url="/apis/catalog" title="Content APIs" description="Fetch content by page in HTML or source formats." supporting-text="Explore the API catalog"}
 ::
 
-::navigation-card{url="https://enterprise.wikimedia.com/docs/snapshot/" title="Download content in HTML" description="Get bulk downloads of rendered pages using free access to Wikimedia Enterprise."}
+::navigation-card{url="" title="Machine learning API" description="Get predictions of article quality, page topics, and reference coverage." supporting-text="Read the API reference (Link TBD)"}
 ::
 
-::navigation-card{url="/apis/catalog" title="Use content APIs" description="Fetch content by page in HTML or source formats. Explore content APIs in the API catalog."}
+::navigation-card{url="https://dumps.wikimedia.org/other/mediawiki_content_history/readme.html" title="Bulk downloads in source format" description="Get bulk downloads of content in wikitext format." supporting-text="Read more on Wikimedia Dumps"}
+::
+
+::navigation-card{url="https://enterprise.wikimedia.com/docs/snapshot/" title="Bulk downloads in HTML" description="Get bulk downloads of rendered pages using free access to Wikimedia Enterprise." supporting-text="Read more on Wikimedia Enterprise"}
+::
+:::
+
+## Access structured knowledge
+
+Get wiki content as structured data that can be read and edited by both humans and machines.
+
+:::navigation-card-grid
+::navigation-card{url="/explorer/direct/wikidatawiki/wikibase/v1" title="Wikibase REST API" description="Access structured, machine-readable information about people, places, and other entities on Wikidata." supporting-text="Read the API reference"}
+::
+
+::navigation-card{url="https://enterprise.wikimedia.com/api/structured-contents/" title="Structured content APIs" description="Get the contents of Wikipedia articles as structured content using free access to Wikimedia Enterprise." supporting-text="Read more on Wikimedia Enterprise"}
 ::
 :::
 
@@ -22,40 +37,13 @@ Access multilingual Wikimedia content to build datasets for AI training, machine
 Explore data about how readers and contributors interact with Wikimedia projects.
 
 :::navigation-card-grid
-::navigation-card{url="https://stats.wikimedia.org/" title="Wikimedia Statistics" description="Explore wiki usage statistics in your browser, and download the data."}
+::navigation-card{url="https://stats.wikimedia.org/" title="Dashboard" description="Explore wiki usage statistics in your browser, and download the data." supporting-text="Visit Wikimedia Statistics"}
 ::
 
-::navigation-card{url="/apis/catalog" title="Analytics APIs" description="Get data about page views, edits, and more. Explore analytics APIs in the API catalog."}
+::navigation-card{url="/apis/catalog" title="Analytics APIs" description="Get data about page views, edits, devices, and more." supporting-text="Explore the API catalog"}
 ::
 
-::navigation-card{url="https://dumps.wikimedia.org/other/analytics/" title="Analytics bulk downloads" description="Download analytics datasets in bulk."}
-::
-
-::navigation-card{url="https://meta.wikimedia.org/wiki/Differential_privacy" title="Differential privacy datasets" description="Download page views and editor datasets built for data privacy."}
-::
-:::
-
-## Access structured knowledge from Wikidata
-
-Wikidata is a free and open knowledge base that can be read and edited by both humans and machines.
-
-:::navigation-card-grid
-::navigation-card{url="https://www.wikidata.org/wiki/Special:MyLanguage/Wikidata:For_developers" title="Explore structured data with Wikidata" description="Learn how to access data from Wikidata, and follow best practices."}
-::
-
-::navigation-card{url="" title="Wikibase REST API" description="Interact with, retrieve, and edit entities on Wikidata."}
-::
-:::
-
-## Explore Wikimedia's machine learning models
-
-Learn about machine learning models used by Wikimedia projects.
-
-:::navigation-card-grid
-::navigation-card{url="https://meta.wikimedia.org/wiki/Machine_learning_models" title="Machine learning models" description="Read the documentation for Wikimedia machine learning models."}
-::
-
-::navigation-card{url="" title="Machine learning API" description="Get predictions from Wikimedia machine learning models with the Lift Wing API."}
+::navigation-card{url="https://dumps.wikimedia.org/other/analytics/" title="Bulk downloads" description="Download analytics datasets in bulk." supporting-text="Read more on Wikimedia Dumps"}
 ::
 :::
 

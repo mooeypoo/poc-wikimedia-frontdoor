@@ -88,3 +88,16 @@ description
 ::
 ```
 :::
+
+:::code-block
+```
+::app-button
+---
+buttons:
+  - label: 
+    href: 
+  - label: 
+    href: 
+::
+```
+:::
