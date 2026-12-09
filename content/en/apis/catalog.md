@@ -1,5 +1,7 @@
 # API catalog
 
+**Prototype note**: For the latest design of this page, see [Figma](https://www.figma.com/design/WT1U0UugpM7CXgc2v8LmK3/Developer-Portal-v2?node-id=2214-58633&t=ilVgkYWP6pB5jEYV-0).
+
 ::api-catalog-wikimedia-section
 ::
 
@@ -26,15 +28,12 @@ Wikimedia Enterprise offers high-volume access to Wikimedia data at scale.
 
 ## Classic APIs
 
-Still supported and powerful, but not recommended for most new integrations.
+Lean about the original set of MediaWiki APIs designed for interacting with wikis.
 
 :::navigation-card-grid
 ::navigation-card{url="https://www.mediawiki.org/wiki/Special:MyLanguage/API:Main_page" title="MediaWiki Action API" description="The original and most comprehensive Wikimedia API. 100+ action modules covering page reads, edits, user management, file uploads, search, patrol and more." supporting-text="Read more on mediawiki.org"}
 ::
 
 ::navigation-card{url="https://www.wikidata.org/wiki/Special:MyLanguage/Wikidata:Data_access" title="Wikibase Action API" description="Extension to the MediaWiki Action API adding Wikidata-specific operations: wbgetentities, wbsetclaim, wbsearchentities, etc." supporting-text="Read more on Wikidata"}
-::
-
-::navigation-card{url="https://query.wikidata.org/" title="SPARQL/Wikidata Query Service" description="A SPARQL 1.1 endpoint over the full Wikidata knowledge graph. Supports federated queries, GeoSPARQL, and MWAPI service calls from within a query." supporting-text="Try the Query Service"}
 ::
 :::

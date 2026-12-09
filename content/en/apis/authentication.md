@@ -8,7 +8,7 @@ Authenticating an API request allows you to access resources and perform actions
 ::navigation-card{url="#authenticate-with-a-user-account" description="Allow users to log in to your app with their Wikimedia account."}
 ::
 
-::navigation-card{url="#authenticate-with-a-bot-account" description="Authenticate as a service or bot that acts as itself."}
+::navigation-card{url="#authenticate-with-a-service-account" description="Authenticate as a service or bot that acts as itself."}
 ::
 
 ::navigation-card{url="#authenticate-with-your-account" description="Run a local script or tool that uses your Wikimedia account."}
@@ -114,7 +114,7 @@ https://meta.wikimedia.org/w/rest.php/oauth2/access_token
 
 A Proof Key for Code Exchange (PKCE) is required for mobile, desktop, and client-side apps as part of the OAuth 2.0 authorization code flow. [Learn more about PKCE.](https://www.oauth.com/oauth2-servers/pkce/authorization-request/)
 
-## Authenticate with a bot account
+## Authenticate with a service account
 
 Established bots and other automated services typically have their own Wikimedia account and set of permissions. This authentication method lets you authenticate API requests using a bot's account. Each Wikimedia project has its own policy for testing and approving bots, so see your local wiki to learn more before creating a bot account.
 

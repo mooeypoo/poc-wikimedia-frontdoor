@@ -2,6 +2,8 @@
 
 Requests to Wikimedia APIs are subject to rate limiting to protect Wikimedia infrastructure from overloading and to ensure fair access to resources for all clients.
 
+**Prototype note**: This page contains broken links.
+
 ## Best practices
 
 To avoid being rate limited, clients should follow these best practices and the rules in the [robot policy](https://wikitech.wikimedia.org/wiki/Robot_policy). In particular, clients should:
