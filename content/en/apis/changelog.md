@@ -1,6 +1,6 @@
 # Changelog
 
-Explore the latest changes to Wikimedia APIs.
+Explore the latest changes to Wikimedia APIs. [Learn about versioning and stability policies.](/get-started/versioning)
 
 **Prototype note**: This page contains placeholder content.
 

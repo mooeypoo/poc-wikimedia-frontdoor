@@ -1,6 +1,6 @@
 # Troubleshooting
 
-This page describes issues you may encounter when using Wikimedia APIs.
+Resolve issues you may encounter when using Wikimedia APIs.
 
 ## 429 throttling
 

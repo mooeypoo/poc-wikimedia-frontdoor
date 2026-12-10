@@ -12,7 +12,7 @@ Follow step-by-step guides to learn the basics of building with Wikimedia.
 ::
 :::
 
-## Browse all tutorials
+## All tutorials
 
 :::navigation-card-grid
 ::navigation-card{url="https://www.mediawiki.org/wiki/Special:MyLanguage/Manual:Pywikibot/PAWS" title="Build your first tool" description="Learn how to edit wiki pages using Python and the Pywikibot framework. This tutorial helps you get started quickly using only your browser." supporting-text="Read more on mediawiki.org"}
