@@ -25,10 +25,13 @@ Toolhub is a catalog of tools that make it easier to edit and maintain Wikimedia
 Explore Wikimedia codebases.
 
 :::navigation-card-grid
+
 ::navigation-card{url="https://gerrit.wikimedia.org/g/" title-logo="gerrit" supporting-text="Visit Gerrit"}
 ::
+
 ::navigation-card{url="https://github.com/wikimedia" title-logo="github" supporting-text="Visit GitHub"}
 ::
+
 ::navigation-card{url="https://gitlab.wikimedia.org/explore" title-logo="gitlab" supporting-text="Visit GitLab"}
 ::
 :::

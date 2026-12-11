@@ -36,7 +36,7 @@ Rate limits take into account the client's identity and level of access. Below i
 | User-Agent only | Requests from third-party MediaWiki wikis (for example via InstantCommons) | 200 |
 | Authenticated | Authenticated requests from users who are new or have few edits | 200 |
 | Authenticated | Authenticated requests from users who are established editors | 2000 |
-| Authenticated | Authenticated requests from users with extended global rights (e.g. stewards) | Exempt¹ |
+| Authenticated | Authenticated requests from users with extended global rights, such as stewards | Exempt¹ |
 | Authenticated | Authenticated requests from bot accounts with a bot flag on any wiki | Exempt¹ |
 | Wikimedia Cloud Services (WMCS) | Server-side requests from WMCS with a compliant User-Agent | Exempt¹ |
 | Known client | Requests from clients granted an exemption by the Wikimedia Foundation | Exempt¹ |

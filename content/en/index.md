@@ -1,6 +1,5 @@
 ---
 sidebar: false
-status: mockup
 ---
 
 :::landing-hero
@@ -16,16 +15,24 @@ The technology behind [Wikipedia](https://www.wikipedia.org/) and [other Wikimed
 ## What would you like to do?
 
 :::navigation-card-grid{columns="2"}
-::navigation-card{url="/get-started/content" title="Use free knowledge in your apps" leading-icon="book" description="Get Wikipedia articles, media files, dictionary entries, and other content to use in your projects and apps."}
+::navigation-card{url="/get-started/content" title="Use free knowledge in your apps" leading-icon="book"}
+
+Get Wikipedia articles, media files, dictionary entries, and other content to use in your projects and apps.
 ::
 
-::navigation-card{url="/get-started/data" title="Work with open data" leading-icon="labFlask" description="Use Wikimedia data to inform research, support machine learning, and create visualizations."}
+::navigation-card{url="/get-started/data" title="Work with open data" leading-icon="labFlask"}
+
+Use Wikimedia data to inform research, support machine learning, and create visualizations.
 ::
 
-::navigation-card{url="/get-started/communities" title="Build for Wikimedia communities" leading-icon="robot" description="Create tools, bots, and features that support wiki contributors and readers."}
+::navigation-card{url="/get-started/communities" title="Build for Wikimedia communities" leading-icon="robot"}
+
+Create tools, bots, and features that support wiki contributors and readers.
 ::
 
-::navigation-card{url="/get-started/commercial-use" title="Build for commercial use cases" title-logo="wikimediaEnterprise" description="Get high-volume access to Wikimedia content and data using enterprise APIs and services."}
+::navigation-card{url="/get-started/commercial-use" title="Build for commercial use cases" title-logo="wikimediaEnterprise"}
+
+Get high-volume access to Wikimedia content and data using enterprise APIs and services.
 ::
 :::
 ::::
@@ -53,13 +60,19 @@ curl -X GET "https://wikimedia.org/api/rest_v1/metrics/pageviews/top/en.wikipedi
 Tools, bots, and application highlights built by the Wikimedia technical community to support and enhance the projects that power free knowledge.
 
 :::navigation-card-grid{columns="3"}
-::navigation-card{url="https://lexica-tool.toolforge.org/" title="Lexica" description="Simple and accessible editing of lexicographical data on Wikidata for everyone, everywhere." media="/images/landing/app-lexica.png" chips="award:Coolest Tool Award 2026" hide-external-icon}
+::navigation-card{url="https://lexica-tool.toolforge.org/" title="Lexica" media="/images/landing/app-lexica.png" chips="award:Coolest Tool Award 2026" hide-external-icon}
+
+Accessible editing of lexicographical data on Wikidata for everyone, everywhere.
 ::
 
-::navigation-card{url="https://paulina.toolforge.org/" title="Paulina" description="A global, multilingual search interface for works and authors in the public domain using Wikidata and Python." media="/images/landing/app-paulina.png" chips="award:Coolest Tool Award 2025" hide-external-icon}
+::navigation-card{url="https://paulina.toolforge.org/" title="Paulina" media="/images/landing/app-paulina.png" chips="award:Coolest Tool Award 2025" hide-external-icon}
+
+A global, multilingual search interface for works and authors in the public domain using Wikidata and Python.
 ::
 
-::navigation-card{url="https://listen.hatnote.com/" title="Listen to Wikipedia" description="Multimedia visualizer which translates recent Wikipedia edits into a display of visuals and sounds." media="/images/landing/app-listen.png" chips="award:Coolest Tool Award 2020" hide-external-icon}
+::navigation-card{url="https://listen.hatnote.com/" title="Listen to Wikipedia" media="/images/landing/app-listen.png" chips="award:Coolest Tool Award 2020" hide-external-icon}
+
+Multimedia visualizer which translates recent Wikipedia edits into a display of visuals and sounds.
 ::
 :::
 
@@ -71,10 +84,14 @@ Tools, bots, and application highlights built by the Wikimedia technical communi
 ## Join the Wikimedia community
 
 :::navigation-card-grid{columns="2"}
-::navigation-card{url="/contribute" title="Contribute to Wikimedia open source" description="Help build the Wikimedia ecosystem with open source software." leading-icon="code"}
+::navigation-card{url="/contribute" title="Contribute to Wikimedia open source" leading-icon="code"}
+
+Help build the Wikimedia ecosystem with open source software.
 ::
 
-::navigation-card{url="/community" title="Connect with the Wikimedia developer community" description="Explore hackathons and events, and find opportunities for support and learning." leading-icon="userTalk"}
+::navigation-card{url="/community" title="Connect with the Wikimedia developer community" leading-icon="userTalk"}
+
+Explore hackathons and events, and find opportunities for support and learning.
 ::
 :::
 ::::

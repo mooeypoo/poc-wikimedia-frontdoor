@@ -119,7 +119,7 @@ A Proof Key for Code Exchange (PKCE) is required for mobile, desktop, and client
 Established bots and other automated services typically have their own Wikimedia account and set of permissions. This authentication method lets you authenticate API requests using a bot's account. Each Wikimedia project has its own policy for testing and approving bots, so see your local wiki to learn more before creating a bot account.
 
 ::highlight
-**Protocol**: OAuth 2.0 client credentials  flow<br>
+**Protocol**: OAuth 2.0 client credentials flow<br>
 **Supports**: server-side apps
 ::
 

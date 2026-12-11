@@ -1,12 +1,14 @@
 # Client libraries
 
-Find client libraries for Wikimedia APIs. These libraries are created by the technical community and may not follow the Wikimedia stability policy. Treat these libraries the same as you would any other open-source code, and make sure to review the documentation and code before using them. See each library's documentation to find information about its history and stability.
+Find client libraries for Wikimedia APIs.
 
 ## Generate client code
 
 Wikimedia API docs are based on OpenAPI descriptions that you can use to generate client code. To download an OpenAPI description, open the API in the explorer, and select Download OpenAPI Document. [Browse code generators.](https://tools.openapis.org/categories/code-generators.html)
 
-## Community libraries
+## Use community libraries
+
+These libraries are created by the community. Treat these libraries the same as you would any other open-source code, and review the documentation and code before using them.
 
 ### JavaScript
 

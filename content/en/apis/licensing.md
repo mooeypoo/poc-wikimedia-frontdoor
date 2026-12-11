@@ -14,7 +14,7 @@ Properly attributing Wikimedia content is essential to the continued health of t
 
 ## Indicating changes
 
-If you make any changes to the content, it’s important to indicate this in the attribution. For modified content, make sure to state clearly that modifications have been made. Some licenses, like the Creative Commons ShareAlike licenses, require that you license your modifications under the same license or a compatible license. Always check the applicable license for requirements for handling modifications.
+If you make any changes to the content, it's important to indicate this in the attribution. For modified content, make sure to state clearly that modifications have been made. Some licenses, like the Creative Commons ShareAlike licenses, require that you license your modifications under the same license or a compatible license. Always check the applicable license for requirements for handling modifications.
 
 ## Using Wikipedia and Wikimedia logos
 

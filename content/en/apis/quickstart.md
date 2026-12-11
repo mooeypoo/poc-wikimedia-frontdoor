@@ -12,7 +12,10 @@ API calls to English Wikipedia use the wiki's URL as the base URL: `https://en.w
 
 Wikimedia APIs are free to use without an account, but we ask that you include contact information in your requests using an HTTP User-Agent header. This information ensures that administrators can contact you if there's a problem. [Learn more about identifying requests.](/apis/requests)
 
-Before you start, set up a User-Agent header with your contact information, such as a link to a user page on a Wikimedia wiki, a URL for a relevant external website, or an email address.
+Before you start, set up a User-Agent header with your contact information, such as:
+- a link to a user page on a Wikimedia wiki
+- a URL for a relevant external website
+- an email address
 
 :::code-block{label="User-Agent header example"}
 ```http
@@ -111,8 +114,13 @@ curl -H 'User-Agent: Developer Portal sample code (https://www.mediawiki.org/wik
 
 ## 5. Add attribution
 
-Wikimedia content is free to use in your projects and apps as long as you follow the licensing requirements. To use unmodified text from English Wikipedia, you must credit Wikipedia by including the name of the project, the name of the article, a link to the article, and a link to the license. [Learn more about reusing free content.](/apis/licensing)
+Wikimedia content is free to use in your projects and apps as long as you follow the licensing requirements. To use unmodified text from English Wikipedia, you must credit Wikipedia by including:
+- the name of the project
+- the name of the article
+- a link to the article
+- a link to the license
 
+[Learn more about reusing free content.](/apis/licensing)
 
 The Attribution API provides all the information you need to credit Wikipedia through a single endpoint, including visual and sound logos. [Try it out.]()
 

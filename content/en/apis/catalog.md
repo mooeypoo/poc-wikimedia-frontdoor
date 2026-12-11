@@ -10,19 +10,29 @@
 Wikimedia Enterprise offers high-volume access to Wikimedia data at scale.
 
 :::navigation-card-grid
-::navigation-card{url="/explorer" title="Snapshot API" description="The Enterprise Snapshot API allows users to retrieve entire Wikimedia projects as a database dump file." }
+::navigation-card{url="/explorer" title="Snapshot API"}
+
+The Enterprise Snapshot API allows users to retrieve entire Wikimedia projects as a database dump file.
 ::
 
-::navigation-card{url="/explorer" title="On-demand API" description="The Wikimedia Enterprise On-demand API allows users to retrieve single articles from any supported Wikimedia project at anytime." }
+::navigation-card{url="/explorer" title="On-demand API"}
+
+The Wikimedia Enterprise On-demand API allows users to retrieve single articles from any supported Wikimedia project at anytime.
 ::
 
-::navigation-card{url="/explorer" title="Realtime API" description="Receive real-time event updates from all supported Wikimedia projects using a streaming endpoint, or via batch file endpoints that are generated hourly."  }
+::navigation-card{url="/explorer" title="Realtime API"}
+
+Receive real-time event updates from all supported Wikimedia projects using a streaming endpoint, or via batch file endpoints that are generated hourly.
 ::
 
-::navigation-card{url="/explorer" title="Metadata API" description="Get reference data to use the APIs effectively."  }
+::navigation-card{url="/explorer" title="Metadata API"}
+
+Get reference data to use the APIs effectively.
 ::
 
-::navigation-card{url="/explorer" title="Authentication API" description="Retrieve and manage tokens for using the APIs."  }
+::navigation-card{url="/explorer" title="Authentication API"}
+
+Retrieve and manage tokens for using the APIs.
 ::
 :::
 
@@ -31,9 +41,13 @@ Wikimedia Enterprise offers high-volume access to Wikimedia data at scale.
 Lean about the original set of MediaWiki APIs designed for interacting with wikis.
 
 :::navigation-card-grid
-::navigation-card{url="https://www.mediawiki.org/wiki/Special:MyLanguage/API:Main_page" title="MediaWiki Action API" description="The original and most comprehensive Wikimedia API. 100+ action modules covering page reads, edits, user management, file uploads, search, patrol and more." supporting-text="Read more on mediawiki.org"}
+::navigation-card{url="https://www.mediawiki.org/wiki/Special:MyLanguage/API:Main_page" title="MediaWiki Action API" supporting-text="Read more on mediawiki.org"}
+
+The original and most comprehensive Wikimedia API. 100+ action modules covering page reads, edits, user management, file uploads, search, patrol, and more.
 ::
 
-::navigation-card{url="https://www.wikidata.org/wiki/Special:MyLanguage/Wikidata:Data_access" title="Wikibase Action API" description="Extension to the MediaWiki Action API adding Wikidata-specific operations: wbgetentities, wbsetclaim, wbsearchentities, etc." supporting-text="Read more on Wikidata"}
+::navigation-card{url="https://www.wikidata.org/wiki/Special:MyLanguage/Wikidata:Data_access" title="Wikibase Action API" supporting-text="Read more on Wikidata"}
+
+Extension to the MediaWiki Action API adding Wikidata-specific operations: wbgetentities, wbsetclaim, wbsearchentities, etc.
 ::
 :::

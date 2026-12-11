@@ -4,7 +4,7 @@ See examples of open source apps and data visualizations built with Wikimedia co
 
 ## Wikipedia visualizations
 
-“See, also” is a gallery of apps that visualize data from Wikipedia. Check out the gallery to get inspired and learn about available data and APIs.
+"See, also" is a gallery of apps that visualize data from Wikipedia. Check out the gallery to get inspired and learn about available data and APIs.
 
 [Visit the gallery](https://seealso.org/)
 

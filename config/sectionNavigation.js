@@ -127,6 +127,12 @@ export const SECTION_NAVIGATION_BY_MAIN_NAVIGATION_ID = {
 					{ id: 'tutorials', messageKey: 'Learn with tutorials', href: '/get-started/tutorials' }
 				]
 			},
+			{
+				id: 'x',
+				titleMessageKey: 'AI tools',
+				items: [
+					{ id: 'explore-featured-apps', messageKey: 'Work with agents', href: '/get-started/agents' },				]
+			},
 		]
 	},
 	community: {

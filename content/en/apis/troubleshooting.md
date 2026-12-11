@@ -17,4 +17,4 @@ To be notified of any significant delays in loading data, subscribe to the [anal
 
 ## High number of views for the "-" page
 
-The dash value is used as a special value for "no page title found" when extracting titles from URLs, so a page titled "-" may appear to receive an unusually high number of page views.
+The dash value is used as a special value for "no page title found" when extracting titles from URLs. As a result, a page titled "-" may appear to receive an unusually high number of page views.
