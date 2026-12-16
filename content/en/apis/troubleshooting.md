@@ -4,7 +4,7 @@ Resolve issues you may encounter when using Wikimedia APIs.
 
 ## 429 throttling
 
-If you receive a `429 Too Many Requests` response from the API, your client has made too many requests and is being throttled. See information about [rate limiting best practices](/apis/rate-limits).
+If you receive a 429 Too Many Requests response from the API, your client has made too many requests and is being throttled. [Learn more about rate limits.](/apis/rate-limits)
 
 ## Analytics data availability
 
@@ -13,7 +13,8 @@ Analytics data is loaded at the end of the time span in question. For example:
 * Data for 2015-11-10 18:00:00 UTC was loaded on 2015-11-10 19:00:00 UTC.
 
 Data loads into the API from a large stream of data. This process is usually done within a few hours, but can take 24 hours or more if there are problems.
-To be notified of any significant delays in loading data, subscribe to the [analytics mailing list](https://lists.wikimedia.org/postorius/lists/analytics.lists.wikimedia.org/).
+The analytics mailing list provides notifications about any significant delays in loading data.
+[Subscribe to the mailing list.](https://lists.wikimedia.org/postorius/lists/analytics.lists.wikimedia.org/)
 
 ## High number of views for the "-" page
 

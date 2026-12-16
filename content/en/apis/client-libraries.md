@@ -12,18 +12,18 @@ These libraries are created by the community. Treat these libraries the same as 
 
 ### JavaScript
 
-* [pageviews.js](https://github.com/tomayac/pageviews.js) (page views and devices)
+* [pageviews.js](https://github.com/tomayac/pageviews.js) (page views and devices data)
 
 ### Python
 
-* [mwviews](https://github.com/mediawiki-utilities/python-mwviews) (page views)
-* [pageviewapi](https://github.com/Commonists/pageview-api) (page views)
+* [mwviews](https://github.com/mediawiki-utilities/python-mwviews) (page views data)
+* [pageviewapi](https://github.com/Commonists/pageview-api) (page views data)
 
 ### R
 
-* [waxer](https://github.com/wikimedia/waxer) (page views, devices, edits, editors, and media files)
-* [pageviews](https://github.com/ironholds/pageviews) (page views)
+* [waxer](https://github.com/wikimedia/waxer) (page views, devices, edits, editors, and media files data)
+* [pageviews](https://github.com/ironholds/pageviews) (page views data)
 
 ## Add a library
 
-To add a library to this page, leave a comment on the [project page on mediawiki.org](https://www.mediawiki.org/wiki/Talk:Developer_Portal).
+We welcome new libraries! You can add a library to this page or make an update. [Read the contributing guide.](/contributing/developer-portal)

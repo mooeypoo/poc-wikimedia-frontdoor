@@ -1,6 +1,6 @@
 # Wikimedia APIs
 
-Get programmatic access to Wikipedia and other Wikimedia projects. Wikimedia APIs let you integrate free knowledge into your projects, learn about wiki usage, and build tools for Wikimedia communities.
+Get programmatic access to Wikipedia and other Wikimedia projects. Wikimedia APIs let you integrate free knowledge into your projects, analyze data about wiki usage, and build tools for Wikimedia communities.
 
 ## Get started
 
@@ -12,7 +12,7 @@ Ready to make your first request? [**Read the quick start guide →**](/apis/qui
 ::navigation-card{url="/apis/explorer" title="Read the API reference" description="Visit the API explorer to read reference docs and try out live requests."}
 ::
 
-::navigation-card{url="/apis/catalog" title="Browse the API catalog" description="Browse APIs by project and topic."}
+::navigation-card{url="/apis/catalog" title="Browse the API catalog" description="Find APIs by project and topic."}
 ::
 :::
 

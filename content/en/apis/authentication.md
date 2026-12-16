@@ -1,17 +1,17 @@
 # Authentication
 
-Authenticating an API request allows you to access resources and perform actions using a Wikimedia account. Wikimedia APIs require authentication for write requests.
+Authenticating an API request allows you to access resources and perform actions using a Wikimedia account. Wikimedia APIs require authentication for write requests. For read requests, authentication is supported but not required.
 
 **Choose a type of authentication**:
 
 :::navigation-card-grid
-::navigation-card{url="#authenticate-with-a-user-account" description="Allow users to log in to your app with their Wikimedia account."}
+::navigation-card{url="#authenticate-with-a-users-account" description="Allow users to log in to your app with their Wikimedia account."}
 ::
 
 ::navigation-card{url="#authenticate-with-a-service-account" description="Authenticate as a service or bot that acts as itself."}
 ::
 
-::navigation-card{url="#authenticate-with-your-account" description="Run a local script or tool that uses your Wikimedia account."}
+::navigation-card{url="#authenticate-with-your-account" description="Run a script or tool using your Wikimedia account."}
 ::
 :::
 
@@ -25,7 +25,7 @@ If you're new to Wikimedia, create an account to be able to create and manage AP
 
 ## Authenticate with a user's account
 
-Use this authentication method to integrate your app with users' Wikimedia accounts. Users can log in and authorize your app to access resources or perform actions using their account. Use this type of authentication to create specialized experiences for Wikimedia contributors.
+Use this authentication method to integrate your app with users' Wikimedia accounts. Users can log in and authorize your app to access resources or perform actions using their account.
 
 ::highlight
 **Protocol**: OAuth 2.0 authorization code flow<br>
@@ -36,11 +36,11 @@ Use this authentication method to integrate your app with users' Wikimedia accou
 
 Log in to Wikimedia Meta-Wiki, and complete the form to register an OAuth app. [Create credentials.](https://meta.wikimedia.org/wiki/Special:OAuthConsumerRegistration/propose/oauth2)
 
-After registering the app, the confirmation shows the client ID and secret. Make sure to store these credentials securely before exiting the dialog.
+After registering the app, the confirmation shows the client ID and secret. Make sure to store these credentials securely before exiting.
 
 #### Choosing a redirect URI
 
-To use the authorization code flow, choose a redirect URI for your app. Following successful authorization, the authorization server redirects users to your app via this path. For mobile apps, read about [best practices for redirect URLs](https://www.oauth.com/oauth2-servers/redirect-uris/redirect-uris-native-apps/).
+To use the authorization code flow, choose a redirect URI for your app. Following successful authorization, the authorization server redirects users to your app via this path. [Learn about best practices for redirect URLs for mobile apps.](https://www.oauth.com/oauth2-servers/redirect-uris/redirect-uris-native-apps/)
 
 ### 2. Request authorization
 
@@ -53,7 +53,7 @@ https://meta.wikimedia.org/w/rest.php/oauth2/authorize?client_id=YOUR_CLIENT_ID&
 :::
 
 ::callout
-For mobile apps, desktop apps, Javascript apps, or other types of apps that publish client secrets in user-accessible code, include a [PKCE code challenge](#using-pkce-in-authorization-requests) in your authorization request.
+For mobile apps, desktop apps, Javascript apps, or other types of apps that publish client secrets in user-accessible code, include a Proof Key for Code Exchange (PKCE) in your authorization request. [Learn more about PKCE.](https://www.oauth.com/oauth2-servers/pkce/authorization-request/)
 ::
 
 If the user approves the request, they are redirected to your app's redirect URI with a query parameter (`code`) that contains the authorization code. Next, you will use this code to get an access token.
@@ -109,10 +109,6 @@ curl -X POST -d 'grant_type=refresh_token' \
 https://meta.wikimedia.org/w/rest.php/oauth2/access_token
 ```
 :::
-
-### Using PKCE in authorization requests
-
-A Proof Key for Code Exchange (PKCE) is required for mobile, desktop, and client-side apps as part of the OAuth 2.0 authorization code flow. [Learn more about PKCE.](https://www.oauth.com/oauth2-servers/pkce/authorization-request/)
 
 ## Authenticate with a service account
 
@@ -186,7 +182,7 @@ https://en.wikipedia.org/w/rest.php/v1/page/Earth/bare
 The API explorer allows you to make live API requests, including write operations. To use an access token in the API explorer, add a header with key `Authorization` and value `Bearer YOUR_TOKEN`.
 
 ::callout{type="warning"}
-Write requests that you make in the API explorer modify live data on public wikis. To experiment safely, set the request URL to test.wikipedia.org.
+Write requests that you make in the API explorer modify live data on public wikis. To experiment safely, set the request URL to a test server, such as test.wikipedia.org.
 ::
 
 ## Authenticate using CSRF tokens

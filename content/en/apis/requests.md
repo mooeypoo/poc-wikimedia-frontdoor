@@ -1,6 +1,6 @@
 # Making API requests
 
-Learn about best practices for making requests to Wikimedia APIs.
+Learn best practices for making requests to Wikimedia APIs.
 
 ## Identify requests with a User-Agent
 
@@ -20,23 +20,13 @@ If you are calling the API from browser-based JavaScript, you may not be able to
 
 Wikimedia API endpoints support conditional requests using ETags. You can use ETags to optimize your API calls when accessing the same resource multiple times
 
-To make a conditional GET request, provide the value of the `etag` response header in the If-None-Match request header. If the resource remains the same, the API returns HTTP status 304 (Not Modified). If the resource has changed, the API returns HTTP status 200 (OK) with the latest data and a new ETag.
+To make a conditional GET request, send the the If-None-Match request header with the value of the `etag` response header. If the resource remains the same, the API returns HTTP status 304 (Not Modified). If the resource has changed, the API returns HTTP status 200 (OK) with the latest data and a new ETag.
 
-To make a conditional write request, provide the value of the `etag` in the If-Match request header to detect whether the resource has change since it was last fetched. If the resource has changed, the API returns HTTP status 412 (Precondition Failed). If the resource remains the same, the API completes the request normally.
+To make a conditional write request, send the If-Match request header with the value of the `etag` response header. This process detects whether the resource has changed since it was last fetched. If the resource has changed, the API returns HTTP status 412 (Precondition Failed). If the resource remains the same, the API completes the request normally.
 
 ## Handle errors
 
 Wikimedia APIs use HTTP status codes to indicate the success or failure of a request. A successful request returns a status code in the 200 range; a failed request returns a status code in the 400 or 500 range. [See the API reference for status codes specific to each endpoint.](/explorer)
-
-* 200 Resource found or updated
-* 201 Resource created
-* 400 Invalid or missing parameter
-* 403 Permission denied, or missing a User-Agent
-* 404 Route not found
-* 412 Invalid conditional request
-* 415 Unsupported content type
-* 429 Rate limit exceeded
-* 500 Server error
 
 ## Add authentication
 
@@ -44,4 +34,4 @@ Authenticating an API request allows you to access resources and perform actions
 
 ## Respect rate limits
 
-For unauthenticated requests, rate limits are determined by the presence of a user agent and the platform making the request. For authenticated requests, rate limits depend on the status of the Wikimedia account. [Learn more about rate limits.](/apis/rate-limits)
+For unauthenticated requests, rate limits are determined by the presence of a user agent and the platform making the request. For authenticated requests, rate limits depend on the status of the authenticated account. [Learn more about rate limits.](/apis/rate-limits)

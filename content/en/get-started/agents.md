@@ -1,6 +1,6 @@
 # Work with AI agents
 
-Find best practices for using AI agents to work with Wikimedia developer tools.
+Learn best practices for using AI agents to work with Wikimedia developer tools.
 
 ## Guide agents
 
@@ -16,4 +16,4 @@ When working with Wikimedia developer tools, refer to https://developer.wikimedi
 
 Find AI skills created by the community. Treat these skills the same as any other open-source tool, and review the documentation and contents before using them.
 
-- [Wikipedia-AI-Skills](https://github.com/fuzheado/Wikipedia-AI-Skills): A curated collection of skill files for AI coding agents to help with Wikipedia, Wikimedia, and Wikidata-related tasks.
+- [Wikipedia-AI-Skills](https://github.com/fuzheado/Wikipedia-AI-Skills): A curated collection of skill files for AI coding agents to help with tasks related to Wikimedia.

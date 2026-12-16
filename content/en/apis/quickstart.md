@@ -4,9 +4,9 @@ Get started with Wikimedia APIs by fetching an article from Wikipedia.
 
 ## 1. Choose a project
 
-Wikimedia APIs are organized by project (such as English Wikipedia) and API (such as the Content API). This guide uses English Wikipedia, but you can also use one of over 300 other Wikipedias written in their own language. You can explore available projects and APIs using the API explorer. [Try the explorer.]()
+Wikimedia APIs are organized by project (such as English Wikipedia) and API (such as the Attribution API). This guide uses English Wikipedia, but you can also use one of over 300 other Wikipedias written in their own language. You can explore available projects and APIs using the API explorer. [Try the explorer.](/explorer)
 
-API calls to English Wikipedia use the wiki's URL as the base URL: `https://en.wikipedia.org`. Other URL components can vary depending on the API.
+API calls to English Wikipedia use the wiki's URL as the base URL: `https://en.wikipedia.org`.
 
 ## 2. Identify your requests
 
@@ -25,7 +25,7 @@ User-Agent: Developer Portal sample code (https://www.mediawiki.org/wiki/Talk:De
 
 ## 3. Search for articles on Wikipedia
 
-Most Wikimedia APIs fetch content based on page titles. To find a Wikipedia article title, use a search endpoint to search by article title or article content. This guide uses the search content endpoint to find the article about the planet Mercury. [Try it out.]()
+Most Wikimedia APIs fetch content based on page titles. To find the title of a Wikipedia article, use a search endpoint to search by title or page content. This guide uses the search content endpoint to find the article about the planet Mercury. [Try it out.](/apis/reference/core#wikimedia-api-reference/GET/v1/search/page)
 
 ::::code-tabs
 :::code-tab{label="curl"}
@@ -36,19 +36,61 @@ curl -H 'User-Agent: Developer Portal sample code (https://www.mediawiki.org/wik
 
 :::code-tab{label="JavaScript"}
 ```javascript
-...
+const url = new URL('https://en.wikipedia.org/w/rest.php/v1/search/page')
+url.searchParams.set('q', 'planet mercury')
+url.searchParams.set('limit', '1')
+
+const response = await fetch(url, {
+  headers: { 'User-Agent': 'Developer Portal sample code (https://www.mediawiki.org/wiki/Talk:Developer_Portal)' },
+})
+
+if (!response.ok) {
+  throw new Error(`Search failed: ${response.status}`)
+}
+
+const { pages } = await response.json()
+console.log(pages[0]?.title ?? 'No results')
 ```
 :::
 
 :::code-tab{label="Python"}
 ```python
-...
+import requests
+
+response = requests.get(
+    "https://en.wikipedia.org/w/rest.php/v1/search/page",
+    params={"q": "planet mercury", "limit": 1},
+    headers={"User-Agent": "Developer Portal sample code (https://www.mediawiki.org/wiki/Talk:Developer_Portal)"},
+)
+response.raise_for_status()
+
+pages = response.json()["pages"]
+print(pages[0]["title"] if pages else "No results")
 ```
 :::
 
 :::code-tab{label="PHP"}
 ```php
-...
+$url = 'https://en.wikipedia.org/w/rest.php/v1/search/page?' . http_build_query([
+    'q' => 'planet mercury',
+    'limit' => 1,
+]);
+
+$ch = curl_init($url);
+curl_setopt_array($ch, [
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_FAILONERROR => true,
+    CURLOPT_USERAGENT => 'Developer Portal sample code (https://www.mediawiki.org/wiki/Talk:Developer_Portal)',
+]);
+
+$output = curl_exec($ch);
+
+if ($output === false) {
+    throw new RuntimeException('Search failed: ' . curl_error($ch));
+}
+
+$pages = json_decode($output, true, 512, JSON_THROW_ON_ERROR)['pages'];
+echo $pages[0]['title'] ?? 'No results';
 ```
 :::
 ::::
@@ -82,7 +124,7 @@ The result includes information about the article, including the title, excerpt,
 
 ## 4. Fetch an article from Wikipedia
 
-Now that you have the article title, fetch the content of the article in HTML using a page endpoint. This guide uses the get page with HTML endpoint from the Content API. [Try it out.]()
+Now that you have the article title, fetch the content of the article in HTML using a page endpoint. This guide uses the get page with HTML endpoint. [Try it out.](/apis/reference/core#wikimedia-api-reference/GET/v1/page/{title}/with_html)
 
 To format the title to use in the request, URL-encode the `key` from the search response. For example, use `Mercury_%28planet%29` for `Mercury (planet)`.
 
@@ -95,19 +137,60 @@ curl -H 'User-Agent: Developer Portal sample code (https://www.mediawiki.org/wik
 
 :::code-tab{label="JavaScript"}
 ```javascript
-...
+const title = 'Mercury_(planet)'
+
+const response = await fetch(
+  `https://en.wikipedia.org/w/rest.php/v1/page/${encodeURIComponent(title)}/with_html`,
+  { headers: { 'User-Agent': 'Developer Portal sample code (https://www.mediawiki.org/wiki/Talk:Developer_Portal)' } },
+)
+
+if (!response.ok) {
+  throw new Error(`Request failed: ${response.status}`)
+}
+
+const page = await response.json()
+console.log(`${page.title}: ${page.html.length} characters of HTML`)
 ```
 :::
 
 :::code-tab{label="Python"}
 ```python
-...
+from urllib.parse import quote
+
+import requests
+
+title = "Mercury_(planet)"
+
+response = requests.get(
+    f"https://en.wikipedia.org/w/rest.php/v1/page/{quote(title, safe='')}/with_html",
+    headers={"User-Agent": "Developer Portal sample code (https://www.mediawiki.org/wiki/Talk:Developer_Portal)"},
+)
+response.raise_for_status()
+
+page = response.json()
+print(f"{page['title']}: {len(page['html'])} characters of HTML")
 ```
 :::
 
 :::code-tab{label="PHP"}
 ```php
-...
+$title = 'Mercury_(planet)';
+
+$ch = curl_init('https://en.wikipedia.org/w/rest.php/v1/page/' . rawurlencode($title) . '/with_html');
+curl_setopt_array($ch, [
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_FAILONERROR => true,
+    CURLOPT_USERAGENT => 'Developer Portal sample code (https://www.mediawiki.org/wiki/Talk:Developer_Portal)',
+]);
+
+$output = curl_exec($ch);
+
+if ($output === false) {
+    throw new RuntimeException('Request failed: ' . curl_error($ch));
+}
+
+$page = json_decode($output, true, 512, JSON_THROW_ON_ERROR);
+echo $page['title'] . ': ' . strlen($page['html']) . ' characters of HTML';
 ```
 :::
 ::::
@@ -122,7 +205,7 @@ Wikimedia content is free to use in your projects and apps as long as you follow
 
 [Learn more about reusing free content.](/apis/licensing)
 
-The Attribution API provides all the information you need to credit Wikipedia through a single endpoint, including visual and sound logos. [Try it out.]()
+The Attribution API provides all the information you need to credit Wikipedia through a single endpoint, including visual and sound logos. [Try it out.](/apis/reference/attribution/v0-beta#wikimedia-api-reference/GET/pages/{title}/signals)
 
 ::::code-tabs
 :::code-tab{label="curl"}
@@ -133,19 +216,69 @@ curl -H 'User-Agent: Developer Portal sample code (https://www.mediawiki.org/wik
 
 :::code-tab{label="JavaScript"}
 ```javascript
-...
+const title = 'Mercury_(planet)'
+
+const response = await fetch(
+  `https://en.wikipedia.org/w/rest.php/attribution/v0-beta/pages/${encodeURIComponent(title)}/signals`,
+  { headers: { 'User-Agent': 'Developer Portal sample code (https://www.mediawiki.org/wiki/Talk:Developer_Portal)' } },
+)
+
+if (!response.ok) {
+  throw new Error(`Request failed: ${response.status}`)
+}
+
+const { essential } = await response.json()
+console.log(essential.source_wiki.site_name)
+console.log(essential.title)
+console.log(essential.link)
+console.log(essential.license.url)
 ```
 :::
 
 :::code-tab{label="Python"}
 ```python
-...
+from urllib.parse import quote
+
+import requests
+
+title = "Mercury_(planet)"
+
+response = requests.get(
+    f"https://en.wikipedia.org/w/rest.php/attribution/v0-beta/pages/{quote(title, safe='')}/signals",
+    headers={"User-Agent": "Developer Portal sample code (https://www.mediawiki.org/wiki/Talk:Developer_Portal)"},
+)
+response.raise_for_status()
+
+essential = response.json()["essential"]
+print(essential["source_wiki"]["site_name"])
+print(essential["title"])
+print(essential["link"])
+print(essential["license"]["url"])
 ```
 :::
 
 :::code-tab{label="PHP"}
 ```php
-...
+$title = 'Mercury_(planet)';
+
+$ch = curl_init('https://en.wikipedia.org/w/rest.php/attribution/v0-beta/pages/' . rawurlencode($title) . '/signals');
+curl_setopt_array($ch, [
+    CURLOPT_RETURNTRANSFER => true,
+    CURLOPT_FAILONERROR => true,
+    CURLOPT_USERAGENT => 'Developer Portal sample code (https://www.mediawiki.org/wiki/Talk:Developer_Portal)',
+]);
+
+$output = curl_exec($ch);
+
+if ($output === false) {
+    throw new RuntimeException('Request failed: ' . curl_error($ch));
+}
+
+$essential = json_decode($output, true, 512, JSON_THROW_ON_ERROR)['essential'];
+echo $essential['source_wiki']['site_name'] . "\n";
+echo $essential['title'] . "\n";
+echo $essential['link'] . "\n";
+echo $essential['license']['url'] . "\n";
 ```
 :::
 ::::
@@ -192,14 +325,20 @@ curl -H 'User-Agent: Developer Portal sample code (https://www.mediawiki.org/wik
 
 ## Next steps
 
+Now that you can find, fetch, and attribute content from Wikipedia, start building with these next steps.
+
 ### [Learn with tutorials](/get-started/tutorials)
 
 Follow step-by-step guides to learn the basics of building with Wikimedia.
+
+### [Explore APIs](/apis/catalog)
+
+Discover APIs by project and topic.
 
 ### [Review API policies](/apis/policies)
 
 Wikimedia's content and infrastructure policies are an important part of how free knowledge works. By being aware of the terms and conditions, you help support making Wikimedia APIs free to use.
 
-### [Set up authentication](/apis/authentication)
+### [Optimize requests](/apis/requests)
 
-Integrate your app with Wikimedia accounts to make write requests and access user features.
+Learn best practices for making requests to Wikimedia APIs.
