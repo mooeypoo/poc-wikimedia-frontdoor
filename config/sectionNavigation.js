@@ -58,7 +58,7 @@ export const SECTION_NAVIGATION_BY_MAIN_NAVIGATION_ID = {
 			},
 			{
 				id: 'api-explorer',
-				titleMessageKey: 'API reference',
+				titleMessageKey: 'API explorer',
 				items: [
 					{ id: 'wikimedia-api-modules', messageKey: 'explorer-side-nav-wikimedia-api-modules', href: '/explorer' },
 					{ id: 'enterprise-apis', messageKey: 'explorer-side-nav-enterprise-apis', href: '/explorer/enterprise' },
