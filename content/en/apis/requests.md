@@ -4,9 +4,9 @@ Learn about best practices for making requests to Wikimedia APIs.
 
 ## Identify requests with a User-Agent
 
-Wikimedia APIs require an HTTP User-Agent header for all requests. This helps identify your app and ensures that system administrators can contact you if a problem arises. Clients making requests without a User-Agent header may be blocked without notice. [See the Wikimedia Foundation's User-Agent policy for more information.]()
+Wikimedia APIs require an HTTP User-Agent header for all requests. This helps identify your app and ensures that system administrators can contact you if a problem arises. Clients making requests without a User-Agent header may be blocked without notice.
 
-The User-Agent header can include a link to a user page on a Wikimedia wiki, a URL for a relevant external website, or an email address.
+The User-Agent header must include contact information, such as a link to a user page on a Wikimedia wiki, a URL for a relevant external website, or an email address.
 
 :::code-block{label="Preferred format for User-Agent headers"}
 ```text

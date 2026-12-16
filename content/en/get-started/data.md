@@ -4,7 +4,7 @@ Explore open data that you can use in research, analysis, and machine learning. 
 
 ## Access Wikimedia content
 
-Get multilingual Wikimedia content to build datasets for AI training, machine learning, and research. [Learn more about available projects and languages.](/get-started/about)
+Get multilingual Wikimedia content to build datasets for AI training, machine learning, and research. [Learn more about available content and languages.](/get-started/about)
 
 :::navigation-card-grid
 ::navigation-card{url="/apis/catalog" title="Content APIs" supporting-text="Explore the API catalog"}
@@ -23,25 +23,9 @@ Get bulk downloads of rendered pages using free access to Wikimedia Enterprise.
 ::
 :::
 
-## Access structured knowledge
-
-Get wiki content as structured data that can be read and edited by both humans and machines.
-
-:::navigation-card-grid
-::navigation-card{url="/explorer/direct/wikidatawiki/wikibase/v1" title="Wikibase REST API" supporting-text="Read the API reference"}
-
-Access structured, machine-readable information about people, places, and other entities on Wikidata.
-::
-
-::navigation-card{url="https://enterprise.wikimedia.com/api/structured-contents/" title="Structured content APIs" supporting-text="Read more on Wikimedia Enterprise"}
-
-Get the contents of Wikipedia articles as structured content using free access to Wikimedia Enterprise.
-::
-:::
-
 ## Analyze content and edits
 
-Get a stream of recent changes, predict revision quality, and analyze about page history.
+Get a stream of recent changes, predict revision quality, and analyze page history.
 
 :::navigation-card-grid
 ::navigation-card{url="" title="Machine learning API" supporting-text="Read the API reference (Link TBD)"}
@@ -83,6 +67,22 @@ Get data about page views, edits, devices, and more.
 ::navigation-card{url="https://dumps.wikimedia.org/other/analytics/" title="Bulk downloads" supporting-text="Read more on Wikimedia Dumps"}
 
 Download analytics datasets in bulk.
+::
+:::
+
+## Access structured knowledge
+
+Get wiki content as structured data that can be read and edited by both humans and machines.
+
+:::navigation-card-grid
+::navigation-card{url="/explorer/direct/wikidatawiki/wikibase/v1" title="Wikibase REST API" supporting-text="Read the API reference"}
+
+Access structured, machine-readable information about people, places, and other entities on Wikidata.
+::
+
+::navigation-card{url="https://enterprise.wikimedia.com/api/structured-contents/" title="Structured content APIs" supporting-text="Read more on Wikimedia Enterprise"}
+
+Get the contents of Wikipedia articles as structured content using free access to Wikimedia Enterprise.
 ::
 :::
 

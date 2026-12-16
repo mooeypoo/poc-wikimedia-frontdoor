@@ -23,7 +23,7 @@ You can create and manage API credentials using Wikimedia Meta-Wiki. [Manage API
 If you're new to Wikimedia, create an account to be able to create and manage API credentials. [Create a Wikimedia account on Meta-Wiki.](https://auth.wikimedia.org/metawiki/w/index.php?title=Special:CreateAccount)
 ::
 
-## Authenticate with a user account
+## Authenticate with a user's account
 
 Use this authentication method to integrate your app with users' Wikimedia accounts. Users can log in and authorize your app to access resources or perform actions using their account. Use this type of authentication to create specialized experiences for Wikimedia contributors.
 
@@ -191,4 +191,4 @@ Write requests that you make in the API explorer modify live data on public wiki
 
 ## Authenticate using CSRF tokens
 
-For new apps, we recommend an authentication method that uses OAuth. If your app already uses cross-site request forgery (CSRF) tokens for API authentication, you can use CSRF tokens with Wikimedia API write operations that support the `token` parameter. [Learn more about CSRF tokens.](https://www.mediawiki.org/wiki/API:Tokens)
+For new apps, we recommend an authentication method that uses OAuth. If your app already uses cross-site request forgery (CSRF) tokens for API authentication, you can use CSRF tokens with Wikimedia API write operations that support the `token` parameter. [Learn more about CSRF tokens.](https://www.mediawiki.org/wiki/Special:MyLanguage/API:Tokens)

@@ -5,8 +5,7 @@ sidebar: false
 :::landing-hero
 # Build with Wikimedia
 
-The technology behind [Wikipedia](https://www.wikipedia.org/) and [other Wikimedia projects](https://wikimediafoundation.org/our-work/wikimedia-projects/) powers thousands of apps, tools and services. Explore APIs, and connect with a global community of contributors.
-
+Access open, multilingual knowledge from Wikipedia and other Wikimedia projects through free APIs and data sources.
 ::app-button{href="/get-started" label="Get started" size="large" icon-end="arrowNext"}
 ::
 :::

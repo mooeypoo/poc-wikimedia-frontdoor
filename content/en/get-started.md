@@ -7,7 +7,7 @@ onThisPage: false
 Welcome to the Wikimedia Developer Portal! Start here to learn about building with content and data from Wikipedia and other Wikimedia projects.
 
 :::navigation-card-grid
-::navigation-card{url="/get-started/about" title="New to Wikimedia?"}
+::navigation-card{url="/get-started/about" title="Learn about Wikimedia"}
 
 Read the introduction to Wikimedia projects and technology.
 ::
@@ -57,7 +57,7 @@ Follow step-by-step guides to learn the basics of building with Wikimedia.
 
 ::navigation-card{url="/apis/catalog" title="Browse APIs"}
 
-Browse APIs by project and use case.
+Find APIs by project and use case.
 ::
 :::
 

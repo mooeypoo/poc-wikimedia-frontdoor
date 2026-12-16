@@ -58,11 +58,10 @@ export const SECTION_NAVIGATION_BY_MAIN_NAVIGATION_ID = {
 			},
 			{
 				id: 'api-explorer',
-				titleMessageKey: 'API explorer',
+				titleMessageKey: 'API reference',
 				items: [
 					{ id: 'wikimedia-api-modules', messageKey: 'explorer-side-nav-wikimedia-api-modules', href: '/explorer' },
 					{ id: 'enterprise-apis', messageKey: 'explorer-side-nav-enterprise-apis', href: '/explorer/enterprise' },
-					{ id: 'clients', messageKey: 'Client libraries', href: '/apis/client-libraries' },
 					{
 						// Stays hidden: the "Enterprise APIs" entry above now renders the
 						// bespoke viewer itself (ENTERPRISE_EXPLORER_USE_CUSTOM_VIEWER in
@@ -91,6 +90,7 @@ export const SECTION_NAVIGATION_BY_MAIN_NAVIGATION_ID = {
 				titleMessageKey: 'explorer-side-nav-resources-title',
 				items: [
 					{ id: 'rate-limits', messageKey: 'Rate limits', href: '/apis/rate-limits' },
+					{ id: 'clients', messageKey: 'Client libraries', href: '/apis/client-libraries' },
 					{ id: 'policies', messageKey: 'Policies', href: '/apis/policies' },
 					{ id: 'stability-policy', messageKey: 'Versioning and stability', href: '/apis/versioning' },
 					{ id: 'changelog', messageKey: 'explorer-side-nav-changelog', href: '/apis/changelog' },

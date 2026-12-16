@@ -192,6 +192,10 @@ curl -H 'User-Agent: Developer Portal sample code (https://www.mediawiki.org/wik
 
 ## Next steps
 
+### [Learn with tutorials](/get-started/tutorials)
+
+Follow step-by-step guides to learn the basics of building with Wikimedia.
+
 ### [Review API policies](/apis/policies)
 
 Wikimedia's content and infrastructure policies are an important part of how free knowledge works. By being aware of the terms and conditions, you help support making Wikimedia APIs free to use.
@@ -199,7 +203,3 @@ Wikimedia's content and infrastructure policies are an important part of how fre
 ### [Set up authentication](/apis/authentication)
 
 Integrate your app with Wikimedia accounts to make write requests and access user features.
-
-### [Learn with tutorials](/get-started/tutorials)
-
-Follow step-by-step guides to learn the basics of building with Wikimedia.
