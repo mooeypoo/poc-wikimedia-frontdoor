@@ -29,7 +29,7 @@ Use Python to handle large datasets from Wikidata and transfer data between tool
 Customize MediaWiki with client-side JavaScript and CSS. Share user scripts, and explore gadgets other people have created.
 ::
 
-::navigation-card{url="https://wdqs-tutorial.toolforge.org" title="Get started querying Wikidata" supporting-text="Read more"}
+::navigation-card{url="https://www.wikidata.org/wiki/Wikidata:SPARQL_query_service/A_gentle_introduction_to_the_Wikidata_Query_Service" title="Get started querying Wikidata" supporting-text="Read more"}
 
 Learn how to query Wikidata with SPARQL. This tutorial covers the basics of Wikidata and how to use the Wikidata Query Service.
 ::

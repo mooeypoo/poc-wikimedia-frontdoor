@@ -4,6 +4,14 @@ Choose a project to contribute to based on programming language.
 
 ## Python
 
+### Capacity Exchange
+
+The CapX backend powers the server for a platform that helps Wikimedians learn and share skills.
+
+- [Read the docs](https://github.com/wikimediabrasil/capx-backend/tree/dev/docs)
+- [Contribute](https://github.com/wikimediabrasil/capx-backend/blob/dev/README.md#contributing)
+- [Get the source code](https://github.com/wikimediabrasil/capx-backend)
+
 ### Pywikibot
 
 Pywikibot is a Python library and collection of scripts that automate work on Wikimedia projects.
@@ -21,6 +29,14 @@ Scribe-Data is a command-line interface for extracting and formatting language d
 
 ## JavaScript
 
+### Capacity Exchange
+
+Built with TypeScript, the CapX frontend powers the web interface for a platform that helps Wikimedians learn and share skills.
+
+- [Read the docs](https://github.com/wikimediabrasil/capx-frontend/blob/dev/README.md)
+- [Contribute](https://github.com/wikimediabrasil/capx-frontend/blob/dev/README.md#contributing)
+- [Get the source code](https://github.com/wikimediabrasil/capx-frontend)
+
 ### Codex
 
 Codex is a toolkit for building user interfaces within the Wikimedia Design System using Vue.
@@ -33,7 +49,7 @@ Codex is a toolkit for building user interfaces within the Wikimedia Design Syst
 
 A web-browser extension that translates words into sign language videos, so you can learn sign language while reading online.
 
-- [Read the docs](https://meta.wikimedia.org/wiki/Lingua_Libre/SignIt)
+- [Read the docs](https://meta.wikimedia.org/wiki/SignIt)
 - [Contribute](https://github.com/lingua-libre/SignIt/blob/master/README.md)
 - [Get the source code](https://github.com/lingua-libre/SignIt)
 
@@ -61,7 +77,7 @@ The Wikimedia Commons Android app allows users to upload pictures from their dev
 
 An offline reader for people without internet access.
 
-- [Read the docs](https://www.kiwix.org/)
+- [Read the docs](https://get.kiwix.org/en/solutions/applications/kiwix-reader/)
 - [Contribute](https://github.com/kiwix/overview/blob/main/CONTRIBUTING.md)
 - [Get the source code](https://github.com/kiwix/)
 
@@ -119,7 +135,7 @@ A framework for writing bots and tools in Rust.
 
 An offline reader for people without internet access.
 
-- [Read the docs](https://www.kiwix.org/)
+- [Read the docs](https://get.kiwix.org/en/solutions/applications/kiwix-reader/)
 - [Contribute](https://github.com/kiwix/overview/blob/main/CONTRIBUTING.md)
 - [Get the source code](https://github.com/kiwix/)
 

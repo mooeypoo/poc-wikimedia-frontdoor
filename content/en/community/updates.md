@@ -6,7 +6,7 @@ Stay up to date with the latest from the Wikimedia technical community.
 
 Read blog posts from the Wikimedia technical community.
 
-[Visit the tech blog](https://techblog.wikimedia.org/)
+[Visit the tech blog](https://diff.wikimedia.org/category/technology/)
 
 ## Tech news
 

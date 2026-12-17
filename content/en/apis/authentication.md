@@ -96,6 +96,17 @@ https://en.wikipedia.org/w/rest.php/v1/page/Earth/bare
 ```
 :::
 
+::callout{type="warning"}
+#title
+Page edits by new users
+
+#default
+Apps that allows users with new (not autoconfirmed) Wikimedia accounts to edit pages are required to implement hCaptcha using the ConfirmEdit library.
+
+- [Learn about the definition of autoconfirmed.](https://meta.wikimedia.org/wiki/Registered_user#Autoconfirmed_status)
+- [Read the docs for ConfirmEdit.](https://doc.wikimedia.org/ConfirmEdit/master/js/js/index.html)
+::
+
 ### 6. Refresh token
 
 Access tokens expire after four hours. To get a new access token, submit a POST request using your refresh token, client ID, and client secret. Refresh tokens are valid for 365 days.
@@ -162,7 +173,7 @@ Personal API tokens let you authenticate API requests on behalf of your Wikimedi
 Personal API tokens are tied to the account that created them and must be stored securely. Do not share or publish your personal API token.
 ::
 
-### 1. Create token
+### 1. Create a token
 
 Log in to Wikimedia Meta-Wiki with the bot's account, and complete the form to register a service. Remember to store your access token in a secure place, like a password manager. [Create a token.](https://meta.wikimedia.org/wiki/Special:OAuthConsumerRegistration/propose/oauth2)
 
@@ -176,6 +187,8 @@ curl -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
 https://en.wikipedia.org/w/rest.php/v1/page/Earth/bare
 ```
 :::
+
+To ensure that you receive the higher rate limit for authenticated requests, make sure your client returns cookies set by the server when using a personal API token.
 
 ## Authenticate in the API explorer
 

@@ -1,45 +1,51 @@
 # Versioning and stability
 
-This page describes the stability and versioning policy for Wikimedia APIs.
+This page describes the versioning and stability policy for Wikimedia APIs. [Read the changelog.](/apis.changelog)
 
-## Versions
+## Get the latest updates
+
+The api-announce mailing list provides notifications of the latest updates and changes to Wikimedia APIs. [Subscribe to the mailing list.](https://lists.wikimedia.org/postorius/lists/mediawiki-api-announce.lists.wikimedia.org/)
+
+## API versions
+
+Wikimedia APIs are versioned using a version number in the path (for example: `/v1/`).
 
 ### v1+
 
-Wikimedia APIs are versioned using a version number in the path (for example: `/v1/`). Following the principles of [semantic versioning](https://semver.org/), the version number is incremented when an endpoint is changed in a backwards-incompatible way, such as removing a response property or adding a required parameter. Within a major version, the API may change in backwards-compatible ways, such as adding a response property or optional request parameter.
+Following the principles of semantic versioning, the version number is incremented when an endpoint is changed in a backwards-incompatible way, such as removing a response property or adding a required parameter. Within a major version, the API may change in backwards-compatible ways, such as adding a response property or an optional request parameter.
 
 ### v0
 
-APIs with `/v0/` in the path are unstable and may change in backwards incompatible ways without notice.
+APIs with `/v0/` in the path are unstable and may change in backwards-incompatible ways without notice.
 
-## API status
+## API statuses
 
-As part of REST API module creation, we are also introducing the concept of API audiences. Audiences indicate which developers the API is intended for, and makes associated stability assumptions. API audience designations are included as part of the API module definition and will appear as version suffixes within endpoint URLs were appropriate.
+Each API has a status that indicates the API's stability.
 
-### Public
+### Preferred
 
-Example route: `rest.php/mymodule/v1/example-endpoint`
+Example route: `/v1/endpoint-path`
 
-Public APIs enable external tools and bots to run on top of Wikimedia projects and enable content reuse for external systems. Public endpoints are guaranteed to be stable, meaning breaking changes will not be introduced without incrementing the API's major version. External tool developers and content reusers are encouraged to use public APIs and can be sure that the basic interface will continue to work as documented.
+APIs without a status in the path are part of the preferred group. Preferred APIs are designed for long-term stability and are recommended for new integrations. The stability of preferred APIs is defined by the version number based on the versioning policy. 
 
 ### Beta
 
-Example route: `rest.php/mymodule/v1-beta/example-endpoint`
+Example route: `/v1-beta/endpoint-path`
 
-Beta APIs are exploratory, subject to change, and intentionally short-lived. They are intended to provide a functional endpoint to collect user feedback and support iterative API development. The version in the beta route most commonly correlates to the version being tested — for example, if v1 is the current major version, v2-beta may be introduced to test changes ahead of the next major version release. All beta modules will either be elevated to official vX endpoints or will be removed entirely once the beta phase is over.
+APIs with `beta` in the path are part of the beta group. Beta APIs are in active development and may change or be removed without notice, regardless of the version number. We recommend using beta APIs only when you want to try out the latest API functionality and don't need a stable interface.
 
 ### Internal
 
-Example route: `rest.php/mymodule/v1-internal/example-endpoint`
+Example route: `/v1-internal/endpoint-path`
 
-Internal APIs are only intended for use by Wikimedia Foundation staff and services. Although publicly published and technically available to call, stability is not guaranteed and usage outside of Wikimedia Foundation use cases is discouraged. In some cases, internal APIs may be reused or repackaged as a sister public API. In cases where an internal API is used by multiple teams, major versions are expected in parallel with the internal indicator, but appropriate versioning may not be strictly enforced due to internal needs.
+APIs with `internal` in the path are part of the internal group. Internal APIs are intended for use only by Wikimedia Foundation services and may change without notice, regardless of the version number. Although internal APIs are publicly available, we don't recommend using internal APIs outside of Wikimedia Foundation services.
 
 ### Restricted
 
-Example route: `rest.php/mymodule/v1-restricted/example-endpoint`
+Example route: `/v1-restricted/endpoint-path`
 
-Restricted APIs are access controlled beyond the standard API requirements. These APIs may require elevated user permissions, allow-list membership, or specific verifiable JWTs for access. In most cases, these APIs handle sensitive information (such as personally identifiable information) or perform operationally expensive or high-risk operations. These APIs are not intended for public use and therefore may have neither publicly discoverable documentation nor OpenAPI descriptions available, even if they are used to power specific Wikimedia features.
+APIs with `restricted` in the path are part of the restricted group. Restricted APIs may require special access permissions. In most cases, these APIs handle sensitive information (such as personally identifiable information) or perform operationally expensive or high-risk operations. These APIs are not intended for public use.
 
-## Updates
+## API deprecation
 
-To be notified about important updates, subscribe to the [api-announce list](mailto:mediawiki-api-announce).
+In some cases, we may need to deprecate an API to reduce maintenance costs. API deprecations are typically announced at least three months in advance using the api-announce mailing list. [Subscribe to the mailing list.](https://lists.wikimedia.org/postorius/lists/mediawiki-api-announce.lists.wikimedia.org/)

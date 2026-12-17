@@ -8,6 +8,12 @@ Grow your skills through internships and mentoring programs like Outreachy and G
 
 [Read more on mediawiki.org](https://www.mediawiki.org/wiki/Special:MyLanguage/Outreach_programs)
 
+## Capacity Exchange
+
+Connect, learn, and share skills with Wikimedians.
+
+[Visit CapX](https://capx.toolforge.org/)
+
 ## Videos and tech talks
 
 Learn about Wikimedia technology through recorded presentations from the community.

@@ -14,15 +14,15 @@ Most projects include many different language editions, all written and maintain
 Discover the different types of content available in Wikimedia projects.
 ::
 
-::navigation-card{url="https://meta.wikimedia.org/wiki/Special:SiteMatrix" title="Explore languages" supporting-text="Read more on Meta-Wiki"}
+::navigation-card{url="https://meta.wikimedia.org/wiki/Special:SiteMatrix" title="Find languages" supporting-text="Read more on Meta-Wiki"}
 
-Find available languages for each type of project.
+Browse available languages for each type of project.
 ::
 :::
 
 ## Open source technology
 
-Learn about the open source software that powers Wikimedia projects.
+Explore the open source software and technical components behind Wikimedia projects.
 
 :::navigation-card-grid
 ::navigation-card{url="https://www.mediawiki.org/wiki/Special:MyLanguage/New_Developers/Introduction_to_the_Wikimedia_Technical_Ecosystem" title="Introduction to Wikimedia technology" supporting-text="Read more on mediawiki.org"}
@@ -35,11 +35,6 @@ Learn about the main technical areas where developers can contribute.
 MediaWiki is the software that powers Wikimedia projects and thousands of wikis all over the world.
 ::
 
-::navigation-card{url="https://wikitech.wikimedia.org/wiki/Help:Cloud_Services_introduction" title="Cloud tools and services" supporting-text="Read more on Wikitech"}
-
-Learn about shared hosting, data services, and other infrastructure support for technical contributions.
-::
-
 ::navigation-card{url="https://meta.wikimedia.org/wiki/Special:MyLanguage/Wikimedia_Apps" title="Mobile apps" supporting-text="Read more on Meta-Wiki"}
 
 Expand the reach of Wikimedia content by contributing to mobile apps for Wikipedia, Wikimedia Commons, and other projects.
@@ -47,6 +42,11 @@ Expand the reach of Wikimedia content by contributing to mobile apps for Wikiped
 
 ::navigation-card{url="https://www.wikidata.org/wiki/Wikidata:Main_Page" title="Wikibase and Wikidata" supporting-text="Read more on Wikidata"}
 
-Wikibase is the software that powers the structured knowledge base, Wikidata.
+Wikibase is a MediaWiki extension for working with structured data, and it's the software that powers Wikidata.
+::
+
+::navigation-card{url="https://wikitech.wikimedia.org/wiki/Help:Cloud_Services_introduction" title="Cloud tools and services" supporting-text="Read more on Wikitech"}
+
+Learn about shared hosting, data services, and other infrastructure support for technical contributions to Wikimedia projects.
 ::
 :::
