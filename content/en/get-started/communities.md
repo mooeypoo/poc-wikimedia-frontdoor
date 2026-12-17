@@ -38,7 +38,7 @@ Customize MediaWiki with client-side JavaScript and CSS.
 Learn about creating bots that perform repetitive maintenance tasks.
 ::
 
-::navigation-card{url="https://www.mediawiki.org/wiki/Special:MyLanguage.Developer_hub#Help_for_extension_developers" title="Build wiki features" supporting-text="Read more on mediawiki.org"}
+::navigation-card{url="https://www.mediawiki.org/wiki/Special:MyLanguage/Developer_hub#Help_for_extension_developers" title="Build wiki features" supporting-text="Read more on mediawiki.org"}
 
 Extend MediaWiki and build features for readers and contributors.
 ::

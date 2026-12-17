@@ -1,7 +1,3 @@
----
-status: draft 1
----
-
 # Learn how contributing works
 
 Get the basics of how to contribute to MediaWiki and other Wikimedia open source projects.

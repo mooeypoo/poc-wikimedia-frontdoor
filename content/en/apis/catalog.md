@@ -38,7 +38,7 @@ Retrieve and manage tokens for using the APIs.
 
 ## Classic APIs
 
-Lean about the original set of MediaWiki APIs designed for interacting with wikis.
+Learn about the original set of MediaWiki APIs designed for interacting with wikis.
 
 :::navigation-card-grid
 ::navigation-card{url="https://www.mediawiki.org/wiki/Special:MyLanguage/API:Main_page" title="MediaWiki Action API" supporting-text="Read more on mediawiki.org"}

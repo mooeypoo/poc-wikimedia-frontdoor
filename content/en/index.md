@@ -5,7 +5,7 @@ sidebar: false
 :::landing-hero
 # Build with Wikimedia
 
-Access open, multilingual knowledge from Wikipedia and other Wikimedia projects through free APIs and data sources.
+Access open knowledge from Wikimedia projects through free APIs and data sources.
 ::app-button{href="/get-started" label="Get started" size="large" icon-end="arrowNext"}
 ::
 :::

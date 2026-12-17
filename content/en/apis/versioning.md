@@ -1,6 +1,6 @@
 # Versioning and stability
 
-This page describes the versioning and stability policy for Wikimedia APIs. [Read the changelog.](/apis.changelog)
+Learn about the versioning and stability policies for Wikimedia APIs. [Read the changelog.](/apis.changelog)
 
 ## Get the latest updates
 

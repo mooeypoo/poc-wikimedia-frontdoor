@@ -4,7 +4,7 @@ Get programmatic access to Wikipedia and other Wikimedia projects. Wikimedia API
 
 ## Get started
 
-Ready to make your first request? [**Read the quick start guide →**](/apis/quickstart)
+Ready to make your first request? [**Read the quick start guide →**](/apis/quick-start)
 
 ## Explore
 

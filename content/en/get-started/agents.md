@@ -1,3 +1,8 @@
+---
+title: "Work with AI agents"
+description: "Learn best practices for using AI agents to work with Wikimedia developer tools."
+---
+
 # Work with AI agents
 
 Learn best practices for using AI agents to work with Wikimedia developer tools.
