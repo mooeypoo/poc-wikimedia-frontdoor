@@ -1,180 +1,268 @@
 # Marker syntax
 
-The complete reference for what you write in a source file.
+The complete reference for what you write in a source file. For a shorter,
+task-oriented version aimed at content writers, see
+[writing-guide.md](writing-guide.md).
 
-Throughout, the marker name is shown as `message` — its default. It is
-configurable (`marker.name`), so substitute your own if you changed it.
+There are two syntaxes, and they produce **identical** catalogues and output:
 
----
+- The **short syntax** — `::[key](Text)` — is the default authoring syntax. It
+  is on unless `marker.shorthand` is `false`.
+- The **long syntax** — `:message[Text]{#key}` — is always available. Its name
+  is configurable (`marker.name`); it is shown here as `message`.
 
-## The recognition rule
-
-Read this first, because it is the guarantee that makes everything else safe:
-
-> A marker is **only** the marker name preceded by a colon and followed
-> *immediately* by `[` or `{`. Nothing else in the file belongs to this library.
-
-So in a Markdown source file:
-
-```md
-## :message[High-volume access]{#heading-commercial qqq="H2."} {#commercial}
-```
-
-the trailing `{#commercial}` is an MDC heading id, not part of the marker — it
-passes through to every locale untouched. The `{` is claimed only when it sits
-directly against `:message` or against the `]` that closes `:message[…]`.
-
-This is what lets markers be dropped into a format the library has never seen
-without colliding with that format's own syntax.
-
-To write a literal marker in prose, escape the colon: `\:message[…]`.
+A file may use both. Translators never see the difference: they receive the same
+`en.json` either way.
 
 ---
 
-## The four forms
+## The short syntax at a glance
 
-### Definition, inline
+| You want to… | Write | Renders |
+| :---- | :---- | :---- |
+| Define a message where it appears | `::[key](Text)` | `Text` |
+| Define one with parameter values, where it appears | `::[key 1='x'](Text $1)` | `Text x` |
+| Define a multi-line message where it appears | `::[key]` … `::` | the lines between |
+| Define a multi-line message with parameter values | `::[key 1='x']` … `::[/key]` | the lines between, with `$1` = `x` |
+| Define without rendering (for reuse) | `::define[key](Text)` | nothing |
+| Define a multi-line message without rendering | `::define[key]` … `::` | nothing |
+| Use a message defined elsewhere | `::[key]` within a line | its text |
+| Use one with parameter values | `::[key 1='x']` anywhere | its text, with `$1` = `x` |
 
-Declares a key, supplies its source text, and **renders in place** — the text
-appears exactly where you wrote it.
+### Single line
 
 ```md
-# :message[Access open data]{#title qqq="Page H1 and page title."}
+## ::[projects-heading](Wikimedia projects)
 ```
 
-Works anywhere the format allows text: headings, paragraphs, list items, table
-cells, and inside quoted attribute values.
+The key goes in the brackets; the text goes in the parentheses, which must touch
+the closing `]`. This renders `## Wikimedia projects`, and `en.json` gets
+`"content-projects-heading": "Wikimedia projects"` (with the default prefix —
+see [Keys](#keys)).
 
-### Definition, block
-
-For one translatable unit that spans paragraphs.
+It works anywhere text can go: headings, paragraphs, list items, table cells,
+and inside quoted attribute values:
 
 ```md
-::message{#intro qqq="Two-paragraph introduction. The second paragraph links to the policy; keep the link."}
-All of the data linked from this page is publicly available.
+::navigation-card{url="/explorer" title="::[liftwing-title](Lift Wing API)"}
+```
 
-You do not need an account or an API key to read it.
+### Multiline
+
+```md
+::[projects-intro]
+Discover available content.
+
+A second paragraph, with a [link](https://example.org).
 ::
 ```
 
-Opens with `::` at the start of a line and closes with a line containing only
-`::`. The text is everything between, trimmed.
+A line containing **only** `::[key]` opens a multiline message, and the next line
+containing **only** `::` closes it. The message is every line in between, trimmed,
+stored **exactly as written** — no escaping applies inside (see
+[Escaping](#escaping)).
 
-Do not wrap a bulleted list in one of these — mark each item separately, so
-translators receive list items as list items.
-
-### Reference
-
-Carries only a key, and resolves to text defined elsewhere — earlier in the same
-file, in another source file, or in a definitions-only file.
+Two messages with no blank line between them render as one Markdown paragraph:
 
 ```md
-:message{#title}
+::[projects-intro]
+Discover available content.
+::
+::[read-more]
+Read more.
+::
 ```
 
-A reference is the compact form: no quote, no pipe, no bracket, so it drops into
-an attribute value or a table cell with no escaping at all. It is also the
-**reuse mechanism** — a reference without text means "use that message again."
+renders
 
-### Definitions-only block
+```md
+Discover available content.
+Read more.
+```
 
-A region that renders nothing. Its only purpose is to move definitions off a
-line that has grown unreadable.
+Use this only for sentences that stand on their own. Translators cannot move text
+from one message into another, so never split a sentence across messages. Also
+note that the line break renders as a space, which is wrong for languages written
+without spaces between sentences (Chinese, Japanese, Thai) — prefer one message
+when the sentences belong together.
+
+The opener must start at the beginning of a line, so a multiline message cannot
+sit inside a list item or a blockquote. Mark each list item separately; that is
+also what translators should receive.
+
+### Multiline with parameter values: the named closer
+
+```md
+::[intro 1='Wikidata']
+First paragraph mentioning {{BIDI:$1}}.
+
+Second paragraph.
+::[/intro]
+```
+
+A multiline message whose opener carries parameter values closes with
+`::[/key]` — the same key, after a slash — instead of `::`.
+
+**Why only here.** `::[key 1='x']` alone on a line is also the ordinary way to
+*use* a message with values (see [References](#references)). The parser tells
+the two apart by looking ahead for `::[/key]`: if it follows, this is a
+multiline message; if not, it is a reference. That look-ahead is only safe
+because `::[/key]` can mean nothing else. A plain `::` could not serve: it is
+also MDC's component closer, so looking ahead for one might claim the `::` that
+closes a surrounding card. A plain `::[key]` never needs to look ahead — alone on
+a line, it is always an opener — so it keeps the short `::` closer.
+
+Mistakes are caught, never silently misread:
+
+| Mistake | Result |
+| :---- | :---- |
+| A parameterised opener closed with `::` | Read as a reference. If the key is not defined anywhere, the "undefined key" error adds: *close that message with a line containing only `::[/key]`* |
+| `::[/key]` closing a message without parameters | Error: plain multiline messages close with `::` |
+| `::[/other]` with a different key, or no opener | Error: the closer has no opener |
+
+### Definitions that render nothing: `::define`
+
+```md
+::define[read-more-on](Read more on {{BIDI:$1}} site)
+
+::define[long-intro]
+A multi-paragraph message, defined here and used elsewhere.
+
+With parameters: $1.
+::
+```
+
+`::define` declares a message without rendering it. It must be alone on its line,
+and it is removed from the output together with **one** following blank line, so
+removing it never leaves a doubled gap.
+
+A `::define` never renders, so it cannot carry parameter values — put them on the
+reference that uses it. That also makes a multiline `::define` the second way to
+render a long message with values: define it once, then reference it with
+`::[key 1='x']`.
+
+### References
+
+A reference uses a message defined elsewhere — earlier or later in the same
+file, or in another file:
+
+```md
+See ::[read-more]                                within a line
+supporting-text="::[read-more-on 1='Meta-Wiki']"  in an attribute, with a value
+::[read-more-on 1='mediawiki.org']               alone on a line, with a value
+```
+
+| Reference | Allowed |
+| :---- | :---- |
+| `::[key]` inside a line or attribute | Yes |
+| `::[key 1='x']` anywhere, including alone on a line | Yes |
+| `::[key]` **alone on its own line** | **No** — that is a multiline opener |
+
+To reuse a whole paragraph without parameter values, write it out again with the
+same key and text: identical duplicates are allowed and stored once (see
+[Duplicates](#duplicates)).
+
+`(text)` belongs to a marker only when it touches the `]`. A space in between
+leaves the parenthesis to the surrounding prose: `::[k] (see below)` is a
+reference followed by `(see below)`.
+
+---
+
+## The long syntax
+
+The original syntax. Fully supported, including parameters:
+
+| Form | Example |
+| :---- | :---- |
+| Inline definition, renders in place | `:message[Access open data]{#title}` |
+| With parameter values | `:message[Read more on $1]{#read-more-on 1='Wikidata'}` |
+| Reference | `:message{#title}`, `:message{#read-more-on 1='Meta-Wiki'}` |
+| Multiline definition, renders in place | `::message{#intro 1='x'}` … `::` |
+| Definitions-only block | `:::messages` … `:::` |
+
+The long form's recognition rule: a marker is **only** the marker name preceded
+by a colon and followed *immediately* by `[` or `{`. Anything else — such as an
+MDC heading id after a space, `## :message[Title]{#t} {#anchor}` — is not
+ours, and passes through untouched.
+
+### `:::messages`
 
 ```md
 :::messages
-:message[Introduction to open data]{#card-title qqq="Navigation card title."}
-:message[Access publicly-available data.]{#card-description qqq="Navigation card description."}
+:message[Introduction to open data]{#card-title}
+::[card-description](Access publicly-available data.)
 :::
 ```
 
-The block and one following blank line are removed from the output. A definition
-inside it never renders in place, so it may not carry parameter values.
+A region that renders nothing, holding **single-line** definitions of either
+syntax. It is removed from the output with one following blank line. A
+`::define` line or a multiline message inside it is an error: `::define` is
+already definitions-only, and a multiline definition goes in a multiline
+`::define[key]` … `::` on its own. Parameter values inside it are an error, as
+for `::define`.
 
-Configurable separately from the marker name via `marker.definitionsBlock` — the
-library does not derive one from the other, because pluralising `message` into
-`messages` is English morphology it has no business performing.
-
----
-
-## Where to put a definition
-
-A definition renders in place, so write it where the text belongs — in the
-heading, the paragraph, the list item, the table cell, **or the attribute**:
-
-```md
-::card{url="/explorer" title=":message[Lift Wing API]{#card-title qqq='Card title; not translated.'}"}
-::
-```
-
-That works. The question is only whether it leaves a line you can read.
-
-| Situation | Do this |
-| :---- | :---- |
-| One short attribute | Define in place |
-| Two or more attributes of real prose | Hoist into `:::messages`, leave references |
-| A long `qqq` | Hoist — translator notes crowd a component line fast |
-
-Both forms produce identical output and identical catalogues. Translators never
-see the difference. It is an authoring-ergonomics judgement, not a correctness
-one.
-
-> **The one thing to avoid:** defining text in ordinary body text *and*
-> referencing it from an attribute. That renders it twice — once as a stray
-> paragraph, once inside the component. Define it in the attribute, or in a
-> `:::messages` block. Never in body text that isn't where you want it to appear.
+The block's name is configured separately (`marker.definitionsBlock`) because
+deriving it would mean pluralising `message` — English morphology the library
+has no business performing.
 
 ---
 
 ## Keys
 
-A key is written as `#id` inside the attribute block.
+A key is what a message is called in the catalogue files. Write it as lowercase
+letters, digits and hyphens (`keys.pattern`, default `^[a-z0-9-]+$`).
 
-**Local keys are namespaced from the source file's path.** With a `keys.prefix`
-of `content-`:
+**Keys are global.** `read-more` means the same message on every page, whatever
+file it is written in. There is no per-file namespacing, so moving or renaming a
+source file does not change any key, and translations survive it.
 
-```
-src/experiments/open-data.md   #intro
-  →  content-experiments-open-data-intro
-```
+**The prefix is added in the catalogue files, never written.** With the default
+`keys.prefix` of `content-`, an author writes `read-more` and `en.json`, `qqq.json`
+and every translation store `content-read-more`. An empty prefix stores keys
+exactly as written. Writing the prefix yourself (`::[content-read-more]…`) is an
+error, because it would be stored twice.
 
-**A key that already begins with the prefix is used verbatim**, and is how you
-reference a definition in another file:
+The pattern checks the key **as written**, so changing or removing the prefix
+never requires changing the pattern.
 
-```md
-:message{#content-shared-read-more}
-```
+### Duplicates
 
-That rule is deliberately mechanical — there is no "try local, then fall back to
-global" lookup, because under such a rule a typo silently becomes a
-cross-file reference to nothing.
+Because keys are global, the same key may appear more than once:
 
-A key must match `keys.pattern` (default `^content-[a-z0-9-]+$`) and must be
-**defined exactly once** across all source files. A second definition is an
-error; every other appearance must be a reference.
+- **Same key, same text** — fine. The message is stored once. This is the
+  intended way to repeat a short string such as "Read more": writing it out where
+  it appears keeps the source readable, and translators still translate it once.
+- **Same key, different text** — an error:
 
-### Definitions-only files
+  > Duplicate message keys found: read-more in a.md:3 and read-more in b.md:9.
+  > Ensure that each unique message has a unique key.
 
-A file or directory matched by `source.definitionsOnly` emits no output and
-exists purely to be referenced. Its definitions **must** use fully-qualified
-keys, since a path-derived namespace would be meaningless there.
+Texts are compared after escapes are removed, so `XML \| SQL` in a table cell and
+`XML | SQL` elsewhere are the same text.
+
+### Files that render nothing
+
+A file or directory matched by `source.definitionsOnly` (default: anything whose
+name starts with `_`) emits no output. It is a conventional home for messages
+shared across pages, typically written as `::define` lines. Its keys are global
+like any other.
 
 ---
 
 ## Parameters
 
-banana owns the message format and the call contract. This library only
-transports argument *values*: `p1`…`pN` collect in order and are passed as
-positional arguments.
+banana owns the message format; this library only transports parameter
+*values*. Write them as `1='…'`, `2='…'` — the number matches `$1`, `$2` in the
+message — numbered from 1 without gaps. Either quote style works.
 
 ```md
-:::messages
-:message[Read more on {{BIDI:$1}}]{#content-shared-read-more qqq="Card supporting text. $1 is the destination site."}
-:::
+::define[read-more-on](Read more on {{BIDI:$1}})
 
-supporting-text=":message{#content-shared-read-more p1='Meta-Wiki'}"
-supporting-text=":message{#content-shared-read-more p1='Wikidata'}"
+supporting-text="::[read-more-on 1='Meta-Wiki']"
+supporting-text="::[read-more-on 1='Wikidata']"
 ```
+
+The old `p1='…'` spelling is rejected with a pointer to `1='…'`.
 
 Values are passed to banana **verbatim**. Anything that needs doing to a value
 belongs in the message, where a translator can see it:
@@ -190,11 +278,10 @@ Hebrew or Arabic sentence will scramble the surrounding text without it, and it
 costs nothing in the source language. Wrap any name, title, or label you
 substitute.
 
-Parameters go on **references**, never on a definition inside `:::messages` —
-that definition never renders, so it has nothing to substitute into. Doing so is
-an error.
-
-Numbering must start at `p1` with no gaps.
+> **banana limitation:** once a message contains `{{…}}`, banana parses it fully,
+> and a single `{` or `}` anywhere else in that message — even inside inline
+> code — makes banana fail. The run reports it as an error naming the key. Reword
+> the message, or drop the magic word.
 
 ### What the library does not author, but translators may write
 
@@ -209,36 +296,65 @@ rewritten**:
 
 ---
 
+## What a message may contain
+
+A message is what a translator edits, so it holds prose only:
+
+| Allowed | Not allowed (an error) |
+| :---- | :---- |
+| Plain text, paragraphs | Another message marker — messages do not nest |
+| **Bold**, _italics_, `inline code` | MDC block components (`::card`, `:::grid`) |
+| Links, `[text](url)` | MDC inline components (`:icon{…}`, `:badge[…]`) |
+| banana magic words, `{{BIDI:$1}}` | MDC attribute syntax (`[text]{.class}`, `**b**{…}`) |
+
+Component structure — URLs, props, nesting — belongs in the page around the
+message, where authors control it, not in a string a translator could break.
+Put the component **around** the message instead:
+
+```md
+::callout{type="notice"}
+::[callout-body]
+Paragraph one, with a [link](https://example.org).
+::
+::
+```
+
+The message takes its own lines first, so the outer `::` stays the callout's
+closer.
+
+These checks run on **translations too**: a translated message containing a
+component fails the run exactly as a source one does. Code is exempt — component
+syntax inside inline code or a fenced block is literal text.
+
+---
+
 ## Escaping
 
-One rule governs every case, in both directions:
+One rule governs every case:
 
 > The stored message is the **unescaped logical string**. Escaping belongs to the
 > surrounding syntax — the source file on the way in, the generated file on the
 > way out. The generator escapes per output context and never stores an escape.
 
-So a message written in a table cell as `XML \| SQL` is stored as `XML | SQL`,
-and re-escaped to `XML \| SQL` when written back into a table row — in every
-locale, including translations that happen to contain a pipe.
-
 ### Writing source files
 
-| Situation | Write |
-| :---- | :---- |
-| Unbalanced bracket in the text | `\[` / `\]` |
-| A pipe in a table cell (Markdown) | `\|` |
-| A marker nested inside an attribute | Alternate the quote style: `title=":message[Text]{#k qqq='Note.'}"` |
-| A quote inside a `qqq` already using that quote | `qqq="the \"Dumps\" service"` |
-| A literal marker in prose | `\:message[` |
+| Where | Escape | Why |
+| :---- | :---- | :---- |
+| `::[key](…)` | An **unbalanced** `(` or `)` → `\(` `\)` | The parentheses delimit the text |
+| `:message[…]{#key}` | An **unbalanced** `[` or `]` → `\[` `\]` | The brackets delimit the text |
+| Any single-line message in a table cell | `\|` | Markdown's own table rule |
+| A literal marker in prose | `\::[` · `\::define[` · `\:message[` | Otherwise it is read as a marker |
+| A quote inside a parameter (or `qqq`) value using that quote | `\'` or `\"`, or use the other quote style | The value is quote-delimited |
+| **Inside a multiline message** | **Nothing** | It ends only at its closing line |
 
-There are only ever **two** quoting levels, because a definition's text is
-delimited by brackets rather than quotes. So quotes and apostrophes in the text
-itself never need escaping — `:message[A project's "best" tools]{#k}` is fine as
-written, even inside an attribute. Only `qqq` and `pN` are quote-delimited, and
-alternating covers them; backslash-escape only when one value needs both styles.
+Balanced pairs never need escaping: `::[k](See [Foo](https://en.wikipedia.org/wiki/Foo_(bar)))`
+is fine as written. Only the delimiter pair in use is counted — square brackets
+are free inside `(…)`, and parentheses are free inside `[…]`.
 
-Balanced brackets need no escaping either, so Markdown links work as written:
-`:message[See the [dumps guide](/dumps) page]{#k}`.
+Quotes and apostrophes in the **text** never need escaping, even inside an
+attribute: `title="::[k](A project's "best" tools)"` works, because the text is
+delimited by parentheses, not quotes. Nest a parameterised reference inside an
+attribute with the other quote style: `title="::[k 1='x']"`.
 
 ### Generating output
 
@@ -258,3 +374,21 @@ an attribute and break the page.
 One consequence: **Markdown inside an attribute renders as plain text.** A
 message containing a link is fine in prose and inert in `title="…"`. The run
 warns when a message used in attribute position contains Markdown syntax.
+
+---
+
+## The leak check
+
+No marker may survive into the output. Every unescaped marker in a source file
+either parses or is an error, and every message — source or translated — is
+checked for markers before it is used. As a last line of defence, the rendered
+output is scanned too; text you deliberately escaped (`\::[`) is exempt, and
+reaches the output as written.
+
+---
+
+## Turning the short syntax off
+
+`marker.shorthand: false` makes `::[` ordinary text, leaving only the long
+syntax. Do this only if the host format already uses `::[` or `::define[` for
+something else.

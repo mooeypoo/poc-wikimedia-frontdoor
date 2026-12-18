@@ -22,8 +22,48 @@ test( 'defaults fill in everything a config leaves unset', async () => {
 	assert.equal( config.messages.documentationLocale, 'qqq' )
 	assert.equal( config.output.path, '%locale%/%path%' )
 	assert.equal( config.keys.prefix, 'content-' )
+	assert.equal( config.keys.pattern.source, '^[a-z0-9-]+$' )
 	assert.equal( config.marker.name, 'message' )
+	assert.equal( config.marker.shorthand, true )
+	assert.equal( config.messages.documentation, 'catalog' )
+	assert.equal( config.messages.documentationPlaceholder, 'Content page message' )
+	assert.equal( config.locales.include, null )
 	assert.equal( config.ownership.marker, 'i18nGenerated' )
+} )
+
+test( 'an inline locales.include becomes a set', async () => {
+	const config = await resolveConfig(
+		{ ...MINIMAL, locales: { include: [ 'fr', 'he' ] } }, '/project'
+	)
+	assert.deepEqual( [ ...config.locales.include ], [ 'fr', 'he' ] )
+} )
+
+test( 'a locales.include that is not a list of codes is rejected', async () => {
+	await assert.rejects(
+		() => resolveConfig( { ...MINIMAL, locales: { include: [ 'fr', 3 ] } }, '/project' ),
+		/locales.include must be an array of locale codes/
+	)
+} )
+
+test( 'an unknown documentation mode is rejected', async () => {
+	await assert.rejects(
+		() => resolveConfig( { ...MINIMAL, messages: { dir: 'm', documentation: 'both' } }, '/project' ),
+		/messages.documentation must be one of catalog, inline/
+	)
+} )
+
+test( 'the removed keys.namespace option is rejected with an explanation', async () => {
+	await assert.rejects(
+		() => resolveConfig( { ...MINIMAL, keys: { namespace: './ns.mjs' } }, '/project' ),
+		/keys.namespace is no longer supported — keys are global/
+	)
+} )
+
+test( 'marker.shorthand must be a boolean', async () => {
+	await assert.rejects(
+		() => resolveConfig( { ...MINIMAL, marker: { shorthand: 'yes' } }, '/project' ),
+		/marker.shorthand must be true or false/
+	)
 } )
 
 test( 'directories are absolute, but the source dir is also kept as written', async () => {

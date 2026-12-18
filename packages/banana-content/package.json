@@ -21,6 +21,7 @@
     "docs",
     "banana-content.schema.json",
     "README.md",
+    "CHANGELOG.md",
     "LICENSE"
   ],
   "exports": {

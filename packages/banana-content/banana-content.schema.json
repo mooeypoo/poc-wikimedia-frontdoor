@@ -43,7 +43,7 @@
         },
         "definitionsOnly": {
           "type": "array",
-          "description": "Globs for files that contribute message definitions but emit no output. Their definitions must use fully-qualified keys, since a path-derived namespace would be meaningless.",
+          "description": "Globs for files that contribute message definitions but emit no output — a conventional home for messages shared across pages. Keys are global, so their keys need no special form.",
           "items": { "type": "string" },
           "default": [ "**/_*", "_*/**" ]
         }
@@ -57,7 +57,7 @@
       "properties": {
         "dir": {
           "type": "string",
-          "description": "Catalogue directory. The source and documentation catalogues here are GENERATED; every other <locale>.json is translator-owned and only ever read."
+          "description": "Catalogue directory. The source catalogue here is GENERATED; the documentation catalogue is generated in 'inline' mode and hand-edited in 'catalog' mode; every other <locale>.json is translator-owned and only ever read."
         },
         "sourceLocale": {
           "type": "string",
@@ -68,6 +68,17 @@
           "type": "string",
           "description": "Filename for the translator documentation catalogue (the qqq convention).",
           "default": "qqq"
+        },
+        "documentation": {
+          "description": "Where translator documentation (qqq) is written. 'catalog': by hand in the documentation catalogue; source files may not carry qqq attributes; the generator only adds missing keys there, with documentationPlaceholder, and --check fails on missing or placeholder entries. 'inline': as qqq attributes on source definitions; the documentation catalogue is generated and overwritten on every run.",
+          "enum": [ "catalog", "inline" ],
+          "default": "catalog"
+        },
+        "documentationPlaceholder": {
+          "type": "string",
+          "description": "In 'catalog' documentation mode, the value given to a key the generator adds to the documentation catalogue. --check fails while any key still has it.",
+          "minLength": 1,
+          "default": "Content page message"
         },
         "indent": {
           "description": "JSON indentation for generated catalogues.",
@@ -101,9 +112,16 @@
     },
     "locales": {
       "type": "object",
-      "description": "The library never enumerates languages and takes no locale list. Output locales are exactly the catalogue files present in messages.dir. These options only describe what to do with the locales found there.",
+      "description": "The library never enumerates languages: it reads every catalogue in messages.dir. These options narrow which of those locales are generated, and describe how missing keys fall back.",
       "additionalProperties": false,
       "properties": {
+        "include": {
+          "description": "Allowlist of locales to generate: an array of locale codes, a path to a JSON file holding one, or a module specifier whose default export is one. Unset generates every catalogue found. Catalogues of excluded locales are still read, for fallback chains. The source locale is always generated.",
+          "anyOf": [
+            { "type": "array", "items": { "type": "string" } },
+            { "type": "string", "description": "Path to a .json file, or a module specifier." }
+          ]
+        },
         "fallback": {
           "description": "Chain walked when a key is missing from a locale. A map of locale to ordered chain, or a module specifier for a function returning one. Defaults to [locale, sourceLocale].",
           "anyOf": [
@@ -125,32 +143,34 @@
     },
     "keys": {
       "type": "object",
+      "description": "Keys are global across all source files: a key means the same message wherever it is written.",
       "additionalProperties": false,
       "properties": {
         "prefix": {
           "type": "string",
-          "description": "Reserved key namespace. Also the test for whether a written key is a fully-qualified cross-file reference rather than a page-local one.",
+          "description": "Added to every key in the catalogue files; authors never write it. Use \"\" for no prefix. A written key that already starts with the prefix is an error.",
           "default": "content-"
         },
         "pattern": {
           "type": "string",
-          "description": "Regular expression (as a string, compiled with no flags) that every namespaced key must match. Change this to match if you change the prefix.",
-          "default": "^content-[a-z0-9-]+$"
-        },
-        "namespace": {
-          "type": "string",
-          "description": "Module specifier for a function overriding how a local key becomes a full key. Defaults to deriving it from the source file's path."
+          "description": "Regular expression (as a string, compiled with no flags) that every key, as written in a source file, must match. It does not include the prefix.",
+          "default": "^[a-z0-9-]+$"
         }
       }
     },
     "marker": {
       "type": "object",
-      "description": "Marker names. Change only to resolve a collision with the host format: renaming after adoption is a breaking change to every source file in the project.",
+      "description": "Marker settings. Change only to resolve a collision with the host format: renaming after adoption, or turning the short syntax off, is a breaking change to every source file in the project.",
       "additionalProperties": false,
       "properties": {
+        "shorthand": {
+          "type": "boolean",
+          "description": "Enables the short syntax: ::[key](Text), ::[key] … ::, ::[key 1='x'] … ::[/key], ::define[key](Text) and ::define[key] … ::, and references ::[key] / ::[key 1='x'].",
+          "default": true
+        },
         "name": {
           "type": "string",
-          "description": "Directive name used by inline and block markers: :message[...] and ::message{...}.",
+          "description": "Long-form directive name: :message[...]{#key} and ::message{#key}.",
           "pattern": "^[a-z][a-z0-9-]*$",
           "default": "message"
         },

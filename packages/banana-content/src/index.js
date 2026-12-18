@@ -16,24 +16,15 @@ export {
 	createResolver,
 	mergeChain,
 	escapeForContexts,
+	unexpandedMarkerPattern,
 	warnOnDiscouragedMagicWords,
 	DISCOURAGED_MAGIC_WORDS
 } from './core/render.js'
-export { keyPrefixForPath, resolveKey, isQualified } from './core/keys.js'
+export { catalogKey, writtenKeyProblem } from './core/keys.js'
+export { messageTextProblems } from './core/messageText.js'
+export { DEFAULT_CONFIG, DOCUMENTATION_MODES } from './core/defaults.js'
 export { markdown, yamlFrontmatter } from './formats/markdown.js'
 export { plainText } from './formats/plainText.js'
-
-/** Defaults applied to any option a config leaves unset. */
-export const DEFAULT_CONFIG = {
-	format: 'markdown',
-	source: { include: [ '**/*' ], exclude: [], definitionsOnly: [ '**/_*', '_*/**' ] },
-	messages: { sourceLocale: 'en', documentationLocale: 'qqq', indent: 2 },
-	output: { path: '%locale%/%path%', overrides: {} },
-	locales: { minTranslatedPercent: 0 },
-	keys: { prefix: 'content-', pattern: '^content-[a-z0-9-]+$' },
-	marker: { name: 'message', definitionsBlock: 'messages' },
-	ownership: { manifest: '.banana-content-manifest.json', marker: 'i18nGenerated' }
-}
 
 /**
  * Identity helper that gives a JavaScript config file editor completion and

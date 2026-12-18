@@ -70,7 +70,7 @@ specifier, or — in a JS config — an adapter object. See
 | `source.dir` | `string` | *required* | Root of the source files, relative to the config file. |
 | `source.include` | `string[]` | `["**/*"]` | Globs, relative to `source.dir`. |
 | `source.exclude` | `string[]` | `[]` | Globs to skip entirely. |
-| `source.definitionsOnly` | `string[]` | `["**/_*", "_*/**"]` | Files that contribute definitions but emit no output. Their definitions must use fully-qualified keys. |
+| `source.definitionsOnly` | `string[]` | `["**/_*", "_*/**"]` | Files that contribute definitions but emit no output — a conventional home for messages shared across pages. Their keys are global like any other. |
 
 ### `messages`
 
@@ -78,11 +78,58 @@ specifier, or — in a JS config — an adapter object. See
 | :---- | :---- | :---- | :---- |
 | `messages.dir` | `string` | *required* | Where message catalogues live. |
 | `messages.sourceLocale` | `string` | `"en"` | The language source files are authored in. Its catalogue is **generated**; never hand-edit it. |
-| `messages.documentationLocale` | `string` | `"qqq"` | Filename for translator documentation. Also generated. |
+| `messages.documentationLocale` | `string` | `"qqq"` | Filename for translator documentation. |
+| `messages.documentation` | `"catalog" \| "inline"` | `"catalog"` | Where translator documentation is written. See below. |
+| `messages.documentationPlaceholder` | `string` | `"Content page message"` | In `catalog` mode, the value given to a key added to the documentation catalogue. |
 | `messages.indent` | `number \| string` | `2` | JSON indentation, for matching an existing house style. |
 
 Every other `<locale>.json` in this directory is **translator-owned** and is only
 ever read. The generator will not write one.
+
+#### Translator documentation: `catalog` or `inline`
+
+**`catalog` (default)** — documentation is written by hand in `qqq.json`, and
+source files carry no `qqq` attributes (one is an error). The generator only ever
+**adds** to that file:
+
+- A key in `en.json` with no entry in `qqq.json` is added, with
+  `documentationPlaceholder` as its value, and the run ends with a list:
+  *"N missing qqq messages found. Edit these messages in qqq.json according to
+  the style guide: …"*.
+- Existing values and the file's `@metadata` are never changed. The file is
+  only rewritten when a key is added — and then with keys sorted, like every
+  catalogue it writes. A run that adds nothing leaves it byte-for-byte alone.
+- A documented key that no source defines any more is warned about and left in
+  place — it may be a rename awaiting a fix.
+- `--check` **fails** on any key with no entry, or still carrying the
+  placeholder. That is the guarantee a page cannot merge undocumented.
+
+Use it when documentation is reviewed separately from the prose, and when
+translatewiki.net is in the loop: there, `qqq` is also edited by translators and
+exported back, which a generated file would overwrite.
+
+**`inline`** — documentation is written on each definition,
+`::[key qqq='Page heading.'](Text)`, and `qqq.json` is **generated** and
+overwritten on every run. A definition without `qqq` is a warning. Two identical
+definitions of a key must not carry different `qqq`.
+
+#### Optional: the standard banana checker
+
+[banana-checker](https://www.mediawiki.org/wiki/Banana-checker) (npm package
+`grunt-banana-checker`, which ships a standalone `banana-checker` command) is the
+tool MediaWiki projects run over banana catalogues. It is **not needed** for
+`qqq` coverage — in `catalog` mode a placeholder counts as documentation to
+banana-checker, so this library's own `--check` is the real guard. It remains
+useful as general catalogue hygiene (for example, unused documentation or blank
+translations) if you want it:
+
+```bash
+npm install --save-dev grunt-banana-checker
+npx banana-checker i18n/content
+```
+
+Expect to tune its options for your catalogues; review its defaults before
+adding it to CI.
 
 ### `output`
 
@@ -116,25 +163,45 @@ Overrides take the same tokens:
 
 ### `locales`
 
-> **The library never enumerates languages.** There is no locale list, and there
-> is no way to configure one. The set of output locales is exactly the set of
-> catalogue files present in `messages.dir`. Add `fr.json` and the next run
-> produces French output; delete it and the French output is removed. Language
-> policy — which languages a project supports, what its picker offers — belongs
-> to the host project and is none of this library's business.
+> **The library never enumerates languages.** It reads every catalogue present in
+> `messages.dir`; adding `fr.json` makes French available, and deleting it removes
+> the French output on the next run. What a project *can* do is narrow which of
+> those locales get output, with `locales.include` — a filter over what is on
+> disk, never a list of what exists.
 
 | Option | Type | Default | Description |
 | :---- | :---- | :---- | :---- |
+| `locales.include` | `string[] \| string` | unset | Allowlist of locales to generate. An array, a path to a JSON file holding one, or a module whose default export is one. Unset generates every catalogue found. |
 | `locales.fallback` | `object \| function` | `[locale, sourceLocale]` | Per-locale chain walked when a key is missing from that locale's catalogue. A map, or a function/module returning a chain. |
 | `locales.minTranslatedPercent` | `number` | `0` | Below this share of a file's keys, that locale is skipped for that file and nothing is written. |
 
-The source locale is always emitted and never subject to the threshold. Its
-catalogue and the documentation catalogue are the only two files the library
-writes into `messages.dir`; every other one is read.
+The source locale is always emitted, never filtered by `locales.include`, and
+never subject to the threshold.
 
-`locales.fallback` does not breach the no-language-list rule: the library never
-asks "what languages exist", only "for this locale I found on disk, what chain
-should I walk". The consumer answers, or takes the two-step default.
+**On the allowlist.** A locale is generated only if its catalogue exists, **and**
+it is listed (when a list is given), **and** the file meets the threshold. Use it
+to stop a catalogue for a language your site does not serve — arriving early from
+a translation platform, say — from producing pages your router has no route for.
+
+Catalogues for locales left out are **still read**, because a locale that gets no
+pages may still sit in another locale's fallback chain: excluding Spanish must not
+send a Catalan reader straight to English. The run lists what it left out.
+
+Prefer feeding the list from wherever your project already keeps its supported
+languages, so the two cannot drift:
+
+```json
+"locales": { "include": "./config/contentLocales.mjs" }
+```
+
+```js
+// config/contentLocales.mjs
+import { SUPPORTED_LANGUAGES } from './languages.ts'
+export default SUPPORTED_LANGUAGES.map( ( language ) => language.code )
+```
+
+A JSON file works the same way — `"include": "./config/content-locales.json"` —
+for a list maintained by something that is not JavaScript.
 
 **On the threshold.** banana falls back per message, so a 20%-translated file
 renders 80% source language — and for a right-to-left locale, mixed direction as
@@ -162,28 +229,39 @@ export default ( locale ) =>
 
 | Option | Type | Default | Description |
 | :---- | :---- | :---- | :---- |
-| `keys.prefix` | `string` | `"content-"` | Reserved namespace. Also the test for whether a key is a fully-qualified cross-file reference. |
-| `keys.pattern` | `string` | `"^content-[a-z0-9-]+$"` | Every namespaced key must match. |
-| `keys.namespace` | `function` | path-derived | Override how a local key becomes a full key. |
+| `keys.prefix` | `string` | `"content-"` | Added to every key in the catalogue files. `""` for none. |
+| `keys.pattern` | `string` | `"^[a-z0-9-]+$"` | Every key, **as written**, must match. |
 
-If you change `keys.prefix`, change `keys.pattern` to match. They are separate
-options because the prefix carries semantics (cross-file reference detection)
-while the pattern is validation.
+Keys are **global**: a key means the same message in every source file. There is
+no per-file namespacing, so renaming or moving a source file changes no key.
+
+The prefix namespaces the whole catalogue — for instance, to keep content keys
+apart from interface keys on a translation platform. Authors never write it:
+`::[read-more](…)` is stored as `content-read-more`. A written key that already
+starts with the prefix is an error.
+
+Because the pattern checks the key as written, changing or removing the prefix
+never requires changing the pattern.
+
+> `keys.namespace` (per-file key namespacing) was removed; a config still setting
+> it is rejected with an explanation.
 
 ### `marker`
 
 | Option | Type | Default | Description |
 | :---- | :---- | :---- | :---- |
-| `marker.name` | `string` | `"message"` | The directive name: `:message[…]`, `::message{…}`. |
+| `marker.shorthand` | `boolean` | `true` | Enables the short syntax: `::[key](Text)`, `::[key]` … `::`, `::define[…]`, `::[/key]`. |
+| `marker.name` | `string` | `"message"` | The long-form directive name: `:message[…]`, `::message{…}`. |
 | `marker.definitionsBlock` | `string` | `"messages"` | The definitions-only fence: `:::messages`. |
 
-Must match `^[a-z][a-z0-9-]*$`.
+Names must match `^[a-z][a-z0-9-]*$`. The short syntax's own words (`define`,
+`::`, `::[/key]`) are fixed rather than configurable, so every project using the
+short syntax reads the same.
 
 > **Change these only to resolve a collision** — for example, a host format that
-> already has a component called `message`. Renaming after adoption is a
-> breaking change to every source file in the project, in the same category as
-> changing `keys.prefix`. It also makes shared examples and snippets stop
-> applying, which is why the default is worth keeping when you can.
+> already uses `::[`, or already has a component called `message`. Turning the
+> short syntax off, or renaming the long form after adoption, is a breaking
+> change to every source file in the project.
 
 ### `ownership`
 
@@ -238,18 +316,21 @@ than a silent deletion.
   "messages": {
     "dir": "i18n/content",
     "sourceLocale": "en",
-    "documentationLocale": "qqq"
+    "documentationLocale": "qqq",
+    "documentation": "catalog",
+    "documentationPlaceholder": "Content page message"
   },
   "output": {
     "dir": "content",
     "path": "%locale%/%path%"
   },
   "locales": {
+    "include": "./config/contentLocales.mjs",
     "fallback": "./config/contentLocaleFallbacks.mjs",
     "minTranslatedPercent": 0
   },
-  "keys": { "prefix": "content-", "pattern": "^content-[a-z0-9-]+$" },
-  "marker": { "name": "message", "definitionsBlock": "messages" }
+  "keys": { "prefix": "content-", "pattern": "^[a-z0-9-]+$" },
+  "marker": { "name": "message", "definitionsBlock": "messages", "shorthand": true }
 }
 ```
 
@@ -262,14 +343,33 @@ banana-content                      # extract, then generate
 banana-content --extract-only       # write message catalogues only
 banana-content --generate-only      # write output files only
 banana-content --config path.json   # explicit config
-banana-content --check              # validate and report; write nothing
+banana-content --check              # validate and compare with disk; write nothing
 ```
 
-Structural problems — a key defined twice, a reference to nothing, output that
-would clobber a file the generator does not own — are **errors**: the run exits
-non-zero having written nothing at all. Softer problems — a definition with no
-`qqq`, a translation for a key that no longer exists, a locale skipped for
+Everything is computed in memory before anything is written. Structural
+problems — a key with two different texts, a reference to nothing, a component
+inside a message, output that would clobber a file the generator does not own —
+are **errors**: the run exits non-zero having written nothing at all. Softer
+problems — a translation for a key that no longer exists, a locale skipped for
 falling under the threshold — are **warnings**, reported while the run continues.
+
+### `--check`: the CI guardrail
+
+`--check` writes nothing, and exits non-zero when:
+
+- any rule above is broken;
+- `en.json`, a generated file, or the manifest differs from what a run would
+  write now — an English edit that was never regenerated, a removed source whose
+  output is still committed;
+- in `catalog` documentation mode, any key is missing from `qqq.json` or still
+  has the placeholder.
+
+It reports every such problem in one pass, so one CI run tells a contributor
+everything to fix. Run it in CI after the test suite:
+
+```bash
+banana-content --check
+```
 
 Output is deterministic: keys sorted, no timestamps, so an unchanged input
 regenerates byte-identically and a real diff always means a real change.

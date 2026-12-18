@@ -18,7 +18,7 @@ const TABLE = [
 
 test( 'a pipe in a table cell is stored unescaped and re-escaped on output', () => {
 	const { body, catalog } = build( TABLE )
-	assert.equal( catalog.messages.get( 'content-page-td' ), 'XML | SQL' )
+	assert.equal( catalog.messages.get( 'content-td' ), 'XML | SQL' )
 	assert.match( body, /\| XML \\\| SQL \|/ )
 } )
 
@@ -27,7 +27,7 @@ test( 'a translated pipe is escaped too, not just the source one', () => {
 	// translator, and an unescaped pipe would silently add a table cell.
 	const { body } = build( TABLE, {
 		locale: 'he',
-		translations: { he: { 'content-page-th': 'פורמט', 'content-page-td': 'XML | SQL' } }
+		translations: { he: { 'content-th': 'פורמט', 'content-td': 'XML | SQL' } }
 	} )
 	assert.match( body, /\| XML \\\| SQL \|/ )
 } )
@@ -35,7 +35,7 @@ test( 'a translated pipe is escaped too, not just the source one', () => {
 test( 'a translated quote in an attribute is escaped', () => {
 	const { body } = build( '::card{title=":message[Tools]{#t qqq=\'T.\'}"}\n', {
 		locale: 'he',
-		translations: { he: { 'content-page-t': 'the "best" tools' } }
+		translations: { he: { 'content-t': 'the "best" tools' } }
 	} )
 	assert.match( body, /title="the &quot;best&quot; tools"/ )
 } )
@@ -43,9 +43,9 @@ test( 'a translated quote in an attribute is escaped', () => {
 test( 'parameters are transported positionally and substituted by banana', () => {
 	const { body } = build( [
 		':::messages',
-		':message[Read more on $1]{#content-shared-more qqq="$1 is a site."}',
+		':message[Read more on $1]{#shared-more qqq="$1 is a site."}',
 		':::',
-		'::card{text=":message{#content-shared-more p1=\'Meta-Wiki\'}"}',
+		'::card{text=":message{#shared-more 1=\'Meta-Wiki\'}"}',
 		''
 	].join( '\n' ) )
 	assert.match( body, /text="Read more on Meta-Wiki"/ )
@@ -54,11 +54,11 @@ test( 'parameters are transported positionally and substituted by banana', () =>
 test( 'the same message renders differently per reference', () => {
 	const { body } = build( [
 		':::messages',
-		':message[Read more on $1]{#content-shared-more qqq="$1 is a site."}',
+		':message[Read more on $1]{#shared-more qqq="$1 is a site."}',
 		':::',
-		':message{#content-shared-more p1=\'Meta-Wiki\'}',
+		':message{#shared-more 1=\'Meta-Wiki\'}',
 		'',
-		':message{#content-shared-more p1=\'Wikidata\'}',
+		':message{#shared-more 1=\'Wikidata\'}',
 		''
 	].join( '\n' ) )
 	assert.match( body, /Read more on Meta-Wiki/ )
@@ -70,9 +70,9 @@ test( 'banana magic words in the message are honoured, not reimplemented', () =>
 	// parameter through verbatim and lets banana decide.
 	const { body } = build( [
 		':::messages',
-		':message[Read more on {{BIDI:$1}}]{#content-shared-more qqq="$1 is a site."}',
+		':message[Read more on {{BIDI:$1}}]{#shared-more qqq="$1 is a site."}',
 		':::',
-		':message{#content-shared-more p1=\'Meta-Wiki\'}',
+		':message{#shared-more 1=\'Meta-Wiki\'}',
 		''
 	].join( '\n' ) )
 	assert.match( body, /‪Meta-Wiki‬/ )
@@ -86,7 +86,7 @@ test( 'a missing key falls back to the source locale per message', () => {
 		''
 	].join( '\n' ), {
 		locale: 'es',
-		translations: { es: { 'content-page-title': 'Título' } }
+		translations: { es: { 'content-title': 'Título' } }
 	} )
 	assert.match( body, /# Título/ )
 	assert.match( body, /Untranslated body\./ )
@@ -100,7 +100,7 @@ test( 'coverage is measured against the locale\'s own catalogue', () => {
 		''
 	].join( '\n' ) )
 	assert.equal( keysUsedBy( source ).length, 2 )
-	assert.equal( translatedPercent( source, { 'content-page-title': 'Título' } ), 50 )
+	assert.equal( translatedPercent( source, { 'content-title': 'Título' } ), 50 )
 	assert.equal( translatedPercent( source, {} ), 0 )
 } )
 
