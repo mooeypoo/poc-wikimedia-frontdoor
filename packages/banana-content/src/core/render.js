@@ -71,31 +71,76 @@ export function escapeForContexts( value, contexts, contextRules ) {
 }
 
 /**
+ * Builds the pattern for an unexpanded marker in rendered output.
+ *
+ * @param {string} markerName - Long-form directive name.
+ * @param {boolean} shorthand - Whether the short form is enabled.
+ * @returns {RegExp}
+ */
+export function unexpandedMarkerPattern( markerName, shorthand ) {
+	const long = `:${ markerName }[[{]`
+	// `:::[` is not a short marker (the recognition rule excludes a third colon),
+	// so it is not a leak either.
+	return new RegExp( shorthand ? `${ long }|(?<!:)::(?:define)?\\[` : long )
+}
+
+/**
  * Renders a parsed source for one locale.
+ *
+ * The leak check runs on everything the output is built from EXCEPT text the
+ * author deliberately escaped (`\::[`, `\:message[`): that is a literal marker
+ * by request, and must reach the output as written.
  *
  * @param {object} source - Parsed source.
  * @param {object} options - Render options.
  * @param {(key: string, parameters: string[]) => string} options.resolve - Message resolver.
  * @param {object} options.format - Format adapter.
  * @param {string} options.markerName - Directive name, for the leak check.
+ * @param {boolean} [options.shorthand] - Whether the short form is enabled.
+ * @param {string} [options.locale] - Locale being rendered, for diagnostics.
  * @returns {{ body: string, diagnostics: Diagnostics }}
  */
 export function renderSource( source, options ) {
-	const { resolve, format, markerName } = options
+	const { resolve, format, markerName, shorthand = false, locale = '' } = options
 	const contextRules = format.contexts ?? []
 	const diagnostics = new Diagnostics()
+	const leak = unexpandedMarkerPattern( markerName, shorthand )
+	let leaked = false
 
 	const body = source.template
-		.map( ( part ) => (
-			typeof part === 'string' ?
-				part :
-					escapeForContexts( resolve( part.key, part.parameters ), part.contexts, contextRules )
-		) )
+		.map( ( part ) => {
+			if ( typeof part === 'string' ) {
+				leaked ||= leak.test( part )
+				return part
+			}
+			if ( part.kind === 'escaped' ) {
+				return part.text
+			}
+			let resolved
+			try {
+				resolved = resolve( part.key, part.parameters )
+			} catch ( error ) {
+				// banana-i18n only runs its full parser when a message contains `{{`
+				// (a magic word), and that parser THROWS on any lone `{` or `}`
+				// elsewhere in the message — e.g. "`{lang}` … {{BIDI:$1}}". Report it
+				// against the key instead of crashing the whole run.
+				diagnostics.error(
+					locale ? `${ locale }/${ source.path }` : source.path,
+					`"${ part.key }" could not be rendered by banana-i18n (${ error.message.split( ' in input' )[ 0 ] }). ` +
+					'A message that uses a {{…}} magic word cannot also contain a single { or } — ' +
+					'reword it, or drop the magic word'
+				)
+				return ''
+			}
+			const value = escapeForContexts( resolved, part.contexts, contextRules )
+			leaked ||= leak.test( value )
+			return value
+		} )
 		.join( '' )
 		.replace( /\n+$/, '\n' )
 
 	// One check every format gets: no marker may survive into the output.
-	if ( new RegExp( `:${ markerName }[[{]` ).test( body ) ) {
+	if ( leaked ) {
 		diagnostics.error( source.path, 'rendered output still contains an unexpanded marker' )
 	}
 	for ( const problem of format.validate?.( body ) ?? [] ) {

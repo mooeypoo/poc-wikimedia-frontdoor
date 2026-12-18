@@ -29,9 +29,9 @@ literally**. That includes Markdown, MDC, HTML, JSX/TSX, Vue SFCs, CSS, plain
 text, and most templating languages.
 
 It excludes JSON, and for an instructive reason: the marker text would survive
-inside a JSON string value, but the block forms (`::message{…}` … `::` and
-`:::messages` … `:::`) occupy whole lines, and JSON has nowhere to put a bare
-line. A format that cannot host the block forms can still work with inline
+inside a JSON string value, but the block forms (`::[key]` … `::`,
+`::define[key]` lines, `::message{…}` … `::` and `:::messages` … `:::`) occupy
+whole lines, and JSON has nowhere to put a bare line. A format that cannot host the block forms can still work with inline
 definitions and references only — but that is untested, and the library does not
 claim it.
 

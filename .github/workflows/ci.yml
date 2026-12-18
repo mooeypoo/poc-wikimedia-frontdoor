@@ -61,3 +61,7 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run test:banana-content
+      # Content i18n guardrail: fails if an English source edit was not
+      # regenerated into i18n/content/en.json and content/, or if any content
+      # message lacks real qqq documentation (missing or still a placeholder).
+      - run: npm run check:content-i18n

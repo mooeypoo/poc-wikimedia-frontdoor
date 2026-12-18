@@ -34,6 +34,17 @@ export async function readManifest( path ) {
 }
 
 /**
+ * Serializes the manifest. Paths are sorted, so it is byte-stable.
+ *
+ * @param {string[]} files - Output-relative paths, unsorted.
+ * @param {string} note - Explanatory note for a human reading the file.
+ * @returns {string}
+ */
+export function serializeManifest( files, note ) {
+	return JSON.stringify( { note, files: [ ...files ].sort() }, null, 2 ) + '\n'
+}
+
+/**
  * Writes the manifest.
  *
  * @param {string|false} path - Manifest path, or false when disabled.
@@ -46,11 +57,7 @@ export async function writeManifest( path, files, note ) {
 		return
 	}
 	await mkdir( dirname( path ), { recursive: true } )
-	await writeFile(
-		path,
-		JSON.stringify( { note, files: [ ...files ].sort() }, null, 2 ) + '\n',
-		'utf-8'
-	)
+	await writeFile( path, serializeManifest( files, note ), 'utf-8' )
 }
 
 /**

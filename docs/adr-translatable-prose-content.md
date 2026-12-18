@@ -1,6 +1,7 @@
 # ADR: Translatable Prose Content
 
 **Status:** Decided and implemented as an experiment. The mechanism (§§2–11) lives in `packages/banana-content/`; frontdoor drives it through `banana-content.config.json` and `npm run generate-content-i18n` (§10.1). `content-i18n/experiments/open-data.md` is the first and only source. The `he` and `es` catalogues are hand-written illustrative fixtures, and the remaining locales are pseudo-localized stubs — none of them are reviewed translations (§12).
+**Amended (December 2026):** §14 records the content team's requested syntax and checks — the short `::[key](Text)` syntax, global keys, hand-edited `qqq.json`, a locale allowlist, and a CI drift check. Sections it supersedes carry an *Amended* note pointing to the relevant part of §14; the original text is kept as the record of what was decided first, and why.
 **Scope:** Short prose content pages whose English source is authored once and whose translations arrive as banana-i18n messages, expanded into per-locale Markdown by a standalone command
 
 **Related:**
@@ -56,6 +57,8 @@ A base file or directory whose name begins with `_` emits **no page** and contri
 ---
 
 ## 3. Marker syntax: definitions carry text, references carry only a key
+
+> **Amended by §14.1–§14.3.** The short syntax (`::[key](Text)`, `::[key]` … `::`, `::define`, `::[/key]`) is now the default authoring syntax. The long syntax below remains supported and produces identical catalogues. Examples in this section still show `qqq` attributes and `p1`; both changed (§14.5, §14.6).
 
 **Decision:** Two forms, one directive name.
 
@@ -144,6 +147,8 @@ One hazard the block does not cause but can be confused with: defining text in t
 
 ## 4. Parameters: banana owns the semantics; `p1`…`pN` is transport only
 
+> **Amended by §14.5.** Parameters are now written `1='…'`, `2='…'`; `p1` is rejected. The semantics below are unchanged.
+
 **Decision:** banana-i18n defines the message format and the call contract. This layer defines **only** how a text file declares argument *values*, and does nothing else.
 
 - **banana's job — the message format.** Everything inside a message value: `$1`…`$n`, and the magic words its emitter implements — `PLURAL`, `GENDER`, `GRAMMAR`, `BIDI`, `FORMATNUM`, `WIKILINK`, `EXTLINK`, `HTMLELEMENT`, `HTMLATTRIBUTES` (`node_modules/banana-i18n/src/emitter.js`).
@@ -189,6 +194,8 @@ A definition inside a `:::messages` block never renders in place, so it carries 
 
 ## 5. Escaping: escapes belong to the file syntax, never to the message value
 
+> **Amended by §14.1.** The principle is unchanged. The short syntax delimits single-line text with `( )`, so an unbalanced parenthesis is escaped there, and multiline bodies are now stored verbatim with no escaping at all.
+
 **Decision:** One rule governs every escaping question, in both directions:
 
 > The stored message value is the **unescaped logical string**. Escaping is a property of the surrounding syntax — the base file on the way in, the generated file on the way out. The generator escapes per output context; it never stores an escape.
@@ -228,6 +235,8 @@ A reference substituted into `title="…"` whose Hebrew translation happens to c
 
 ## 6. Key naming: derived from the file path, with fully-qualified cross-file references
 
+> **Amended by §14.3.** Keys are now **global**: not derived from the file path. `keys.prefix` is added only in the catalogue files, and authors never write it. The rest of this section is superseded.
+
 **Decision:** A local key is namespaced from the base file's path. Path relative to `content-i18n/`, extension dropped, `/` replaced with `-`, prefixed `content-`:
 
 ```
@@ -248,6 +257,8 @@ A key that already begins with `content-` is used **verbatim** and is a cross-fi
 ---
 
 ## 7. Message namespace, and how repeats work
+
+> **Amended by §14.4 and §14.6.** A key may now be defined more than once with identical text (stored once); different text is an error. `qqq.json` is now hand-edited, not generated.
 
 **Decision:** Prose messages live in `i18n/content/`:
 
@@ -300,6 +311,8 @@ The marker is **standalone** — not a variant of `remoteImport`. The two genera
 ---
 
 ## 9. Locale selection: a content-specific translation threshold
+
+> **Amended by §14.8.** A locale is now generated only if its catalogue exists **and** it is in the portal's supported-language list (`locales.include`) **and** the threshold is met. "The library takes no locale list" now reads: it takes an optional allowlist that filters what is on disk.
 
 **Decision:** A dedicated translation threshold, independent of the remote-import threshold. English is always emitted. Every other locale is emitted only if its share of the page's keys present in `i18n/content/<locale>.json` meets the threshold. Below it, no file is written and Nuxt content fallback serves English.
 
@@ -401,6 +414,8 @@ hidden assumption about Markdown.
 
 ## 11. Validation
 
+> **Amended by §14.4, §14.6, §14.7 and §14.9.** Defining a key twice is an error only when the texts differ. A missing `qqq` is now a CI failure via `--check`, not a warning. New errors: MDC components or nested markers inside a message (source or translation); `--check` drift.
+
 **Decision:** The command fails loudly on structural errors and warns on drift.
 
 **Errors** — non-zero exit, nothing written:
@@ -427,6 +442,8 @@ hidden assumption about Markdown.
 ---
 
 ## 12. The demo page
+
+> **Amended by §14.10.** The demo source now uses the short syntax throughout; its catalogues and generated pages are byte-identical to before.
 
 **Decision:** `content-i18n/experiments/open-data.md` is the first and only source, adapted from the hand-authored `content/en/get-started/open-data.md`. The authored page is **not** touched and the demo does not take its slug.
 
@@ -476,6 +493,8 @@ Every locale decision in this script resolves through that accessor — validity
 
 ## 13. Known gaps and open questions
 
+> **Amended by §14.3.** "Renaming a base file orphans every translation" is resolved: keys are global. Renaming a *key* still orphans its translations.
+
 - **No fuzzy / stale-translation mechanism.** Changing English under a stable key leaves every translation silently stale. MediaWiki solves this with fuzzy flags; we have nothing. Candidate: store a hash of the English source per key and report translations whose source hash has moved. Not designed.
 - **No TranslateWiki message group.** `i18n/content/` has no path to translators. Until it does, translations are hand-added, and the feature's value is unrealized.
 - **Renaming a base file orphans every translation** (§6). No rename map exists.
@@ -483,6 +502,95 @@ Every locale decision in this script resolves through that accessor — validity
 - **Translated headings produce translated anchors** (github-slugger), so deep links differ per locale. Pre-existing for imported content; unchanged here.
 - **Params are build-time constants.** There is no mechanism to source a param value from config, so a value that changes still requires a base-file edit and a re-run. Add only if a real case appears.
 - ~~**The generator bypasses the `config/languages.ts` accessor.**~~ **Resolved.** `config/languages.ts` now imports its generated half with an explicit `.ts` extension, making it importable from plain `.mjs` tooling, and both `config/contentLocaleFallbacks.mjs` and the stub script read the accessor rather than the generated catalog. `LANGUAGE_OVERRIDES` therefore governs generated content exactly as it governs the interface — one language policy, not two. `allowImportingTsExtensions` is set in `nuxt.config.ts` to match; three first-party modules already used that import style and were already failing typecheck without it, so enabling it removed four pre-existing errors rather than accommodating a new one. **Unverified:** `nuxt prepare` cannot run in the current sandbox (`EACCES` on `~/.nuxtrc`), so that the flag propagates from `nuxt.config.ts` into the generated `.nuxt/tsconfig.app.json` has not been confirmed on a working checkout — only that the flag resolves the errors once present.
+
+---
+
+## 14. Amendment: short syntax, global keys, hand-edited qqq, locale allowlist
+
+**Context:** The content team asked for a shorter authoring syntax, for duplicate keys to be tolerated when their text is identical, for `qqq` documentation to be written by hand rather than inline, for checks on syntax and on undocumented messages, and for CI to fail when English content changes without its catalogue being regenerated. Separately, only languages the portal supports should produce pages. The guiding constraint for every decision below: meet the request while keeping the library configurable, without making it so configurable that a source file can be read more than one way.
+
+The implementation is in `packages/banana-content/` (see its `CHANGELOG.md` for the full list, and `docs/syntax.md` / `docs/writing-guide.md` for the syntax). The content team's syntax examples are tested verbatim in `test/shorthand.test.js`.
+
+### 14.1 The short syntax
+
+**Decision:** `::[key](Text)` for a single-line message rendered in place; `::[key]` … `::` for a multiline one; `::define[key](Text)` and `::define[key]` … `::` to define without rendering; `::[key]` within a line, or `::[key 1='x']` anywhere, to reference. On by default; `marker.shorthand: false` turns it off. The long syntax stays, unchanged in meaning.
+
+**Rationale:** The short form puts the key first and the text in ordinary Markdown-looking parentheses, which reads better in a page full of prose. Both syntaxes produce the same marker objects, so catalogue building, rendering and escaping are untouched — the change is confined to the tokenizer and the line-level parser.
+
+**Details worth recording:**
+- `(text)` belongs to the marker only when it touches `]`; parameter values sit **inside** the brackets (`::[key 1='x'](…)`). That removes the long form's trailing `{…}` from the short form entirely, and with it any collision with an MDC heading id after the marker.
+- Single-line text escapes only an **unbalanced** `(` or `)`; square brackets and quotes are free inside `( )`. Multiline bodies are stored verbatim — nothing inside needs escaping, because the body ends only at its closing line. This also changed the long-form block, which used to unescape its body.
+- `define` is a fixed word, not configurable, so every project using the short syntax reads the same. The escape hatch for a collision is turning the short syntax off.
+
+### 14.2 `::[/key]` closes only a multiline message with parameter values
+
+**Decision:** A line containing only `::[key]` opens a multiline message closed by `::`. A line containing only `::[key 1='x']` is a multiline message **if** a `::[/key]` line follows, and otherwise a reference.
+
+**Context:** `::[key 1='x']` alone on a line is the ticket's own reference example, so the same line must also be able to mean "use this message here". The parser must tell the two apart.
+
+**Rationale:** Looking ahead for a closer is only safe when the closer cannot mean anything else. A bare `::` is also MDC's component closer: inside a callout, looking ahead from a reference would claim the callout's `::` and silently swallow the following paragraph into the message, with no error. `::[/key]` is produced by nothing but this library. A plain `::[key]` alone on a line is never a reference (by rule), so it needs no look-ahead and keeps the ticket's `::` closer — the common case stays as requested.
+
+**Consequences:**
+- A reference without parameters cannot stand alone on its own line; it would open a message. In practice that text is repeated instead (§14.4), and the error for an unclosed opener says so.
+- Every mistake is an error, never a misreading: a parameterised opener closed with `::` becomes a reference whose "undefined key" error names the fix; `::[/key]` on a plain message, a mismatched name, or a closer without opener are errors.
+- A multiline `::define` plus a parameterised reference is an equivalent alternative that needs no named closer.
+
+**Rejected:** Banning components inside messages (§14.7) was considered as a way to make `::` safe for look-ahead. It makes `::` safe **inside** a message, but not the decision whether a line starts one — that depends on the page around it, which only an MDC parser could know. Named closers for **every** multiline message were rejected because they cost the common case for the rare one, and diverge from the requested syntax.
+
+### 14.3 Keys are global; the prefix is applied only in catalogue files
+
+**Decision:** A key means the same message in every source file. There is no per-file namespacing. `keys.prefix` (frontdoor: `content-`) is added to every key where keys meet the catalogue files; authors write `read-more`, catalogues store `content-read-more`. `""` stores keys as written. A written key that already starts with the prefix is an error. `keys.pattern` validates the key as written, so changing the prefix never requires changing the pattern. `keys.namespace` is removed.
+
+**Rationale:** The requested duplicate handling ("Read more" written on several pages, translated once) only works if keys are shared. Global keys also close the sharpest gap in §6: moving or renaming a source file no longer orphans its translations. The prefix stays because it keeps content keys apart from interface keys if both reach the same translation platform.
+
+**Consequences:** Generic keys such as `title` or `intro` collide across pages; every collision with different text is an error naming both places (§14.4), which is the behaviour the content team asked for. Choose descriptive keys.
+
+**Migration:** The demo kept every catalogue key by writing each key as its old catalogue key minus the prefix (`experiments-open-data-title`), so every translation stayed valid. A production system starting fresh can choose shorter keys.
+
+### 14.4 Identical duplicates are merged; different text is an error
+
+**Decision:** The same key with the same text may be written any number of times and is stored once. The same key with different text fails the run: *"Duplicate message keys found: KEY in FILE and KEY in FILE. Ensure that each unique message has a unique key."* Texts are compared after escapes are removed, so `XML \| SQL` in a table cell equals `XML | SQL` elsewhere — the "compare on en.json" option the ticket allowed. In inline-qqq mode, duplicates must not carry different `qqq`.
+
+**Rationale:** Writing a short string out where it appears is more readable than a reference to a definition elsewhere, and costs translators nothing. Different text under one key is still an error, because it would make the extracted English depend on file order (the original reason for §7's single-definition rule).
+
+### 14.5 Parameters are `1='…'`, not `p1='…'`
+
+**Decision:** Parameter values are written `1='…'`, `2='…'`, in both syntaxes. `p1` is rejected with a pointer to the new spelling.
+
+**Rationale:** `1=` visibly fills `$1`. Accepting both spellings would let one project carry two conventions; with a single consumer, migrating was cheaper than aliasing.
+
+### 14.6 `qqq.json` is hand-edited; the generator adds placeholders; CI fails on them
+
+**Decision:** `messages.documentation: "catalog"` (default; frontdoor uses it). `qqq.json` is edited by hand and source files carry no `qqq` attributes (one is an error). The generator only **adds** keys missing from `qqq.json`, with `messages.documentationPlaceholder` (`"Content page message"`), and lists them: *"N missing qqq messages found. Edit these messages in qqq.json according to the style guide: …"*. It never changes an existing value or `@metadata`; orphaned entries are warned about and left. `--check` fails on any missing entry or remaining placeholder. `"inline"` keeps the previous behaviour (attributes in source, `qqq.json` generated).
+
+**Rationale:** Inline `qqq` crowded source lines with notes for a different audience, and writers asked to keep them apart. It also fits translatewiki.net, where `qqq` is edited by translators and exported back — a generated `qqq.json` would overwrite that. Failing CI on placeholders is what makes "a page cannot be merged without documentation" true.
+
+**Rejected:** Merging inline and file-based documentation — unclear which wins, and stale entries never leave. **banana-checker** for coverage — it is the standard MediaWiki tool, but a placeholder satisfies its documentation check, so it cannot enforce this; the library already knows the placeholder and checks it directly. banana-checker is documented as optional general hygiene for other users of the library.
+
+### 14.7 Messages hold prose only
+
+**Decision:** A message — in a source file or a translation — may contain plain text, bold, italics, links, inline code and banana magic words. Another message marker, an MDC block component, an MDC inline component, or MDC attribute syntax is an error. Code spans and fenced code are exempt (component syntax inside code is literal).
+
+**Rationale:** Translators should not edit component structure — URLs, props, nesting — that they can break and cannot see the effect of. Components belong around the message. Checking translations too matters: a translated string reaches the page exactly as an author's does.
+
+### 14.8 `locales.include`: generate only supported locales
+
+**Decision:** An optional allowlist — an array, a path to a JSON file, or a module — applied when output is planned, after the existing "catalogue exists" rule and before the threshold. Frontdoor points it at `config/contentLocales.mjs`, which reads `SUPPORTED_LANGUAGES` from `config/languages.ts`.
+
+**Rationale:** A catalogue for a language the portal does not route (for example, arriving early from translatewiki.net) should not produce a page. The list comes from the portal's existing language catalog rather than a second list, keeping one language policy (§9's concern). Filtering at output time, not read time, matters: a locale without pages may still be in another locale's fallback chain, and dropping its catalogue would send, say, a Catalan reader straight to English.
+
+### 14.9 `--check` detects drift; CI runs it
+
+**Decision:** `--check` writes nothing and fails when `en.json`, a generated page, or the manifest differs from what a run would write, or when a generated file would be removed, or on missing/placeholder `qqq` (§14.6). All problems are reported in one pass. `npm run check:content-i18n` runs it; the CI `test` job runs that after the test suites.
+
+**Rationale:** The requirement was that a change to English content not reflected in `en.json` fails the build. Comparing the in-memory result with disk names the exact stale file and works for any consumer of the library, where `git diff --exit-code` after a regeneration would be repository-specific and less informative.
+
+### 14.10 Smaller changes made alongside
+
+- **Nothing is written until everything is computed.** Catalogues used to be written before rendering, so a render-time error left a new `en.json` behind. Needed anyway for `--check`, and it makes "an error means nothing was written" true.
+- **banana-i18n parse failures are reported, not thrown.** banana's full parser runs only when a message contains `{{`, and it throws on any lone `{` or `}` elsewhere in that message. The run now reports this against the key and locale instead of crashing.
+- **The leak check skips deliberate escapes** (`\::[`, `\:message[`), which it previously reported as unexpanded markers.
+- **The demo source** (`content-i18n/`) was converted to the short syntax with no `qqq` attributes. Its `en.json`, every translation fixture and all eight generated pages are byte-identical to before; `qqq.json` changed only in its `@metadata` note, which no longer says it is generated.
 
 ---
 

@@ -10,7 +10,9 @@
 import { readFile } from 'node:fs/promises'
 import { dirname, isAbsolute, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { DEFAULT_CONFIG, CONFIG_FILENAMES, MARKER_NAME_PATTERN } from '../core/defaults.js'
+import {
+	DEFAULT_CONFIG, CONFIG_FILENAMES, MARKER_NAME_PATTERN, DOCUMENTATION_MODES
+} from '../core/defaults.js'
 import { markdown } from '../formats/markdown.js'
 import { plainText } from '../formats/plainText.js'
 
@@ -42,6 +44,37 @@ async function importDefault( specifier, configDir ) {
 		specifier
 	const module = await import( target )
 	return module.default ?? module
+}
+
+/**
+ * Resolves `locales.include` — the optional allowlist of locales to generate.
+ *
+ * Accepts the list itself, a path to a JSON file holding it, or a module
+ * specifier whose default export is it. The file and module forms exist so a
+ * host project can feed in a list it already maintains (frontdoor passes its
+ * supported-language catalogue) instead of copying codes into this config.
+ *
+ * @param {string[]|string|undefined} value - Config value as written.
+ * @param {string} configDir - Directory the config file lives in.
+ * @returns {Promise<Set<string>|null>} The allowlist, or null when unset.
+ */
+async function resolveLocaleAllowlist( value, configDir ) {
+	if ( value === undefined || value === null ) {
+		return null
+	}
+	let list = value
+	if ( typeof value === 'string' ) {
+		list = value.endsWith( '.json' ) ?
+				JSON.parse( await readFile( resolve( configDir, value ), 'utf-8' ) ) :
+				await importDefault( value, configDir )
+	}
+	if ( !Array.isArray( list ) || list.some( ( code ) => typeof code !== 'string' ) ) {
+		throw new Error(
+			'config: locales.include must be an array of locale codes, or a path to a JSON ' +
+			'file or module providing one'
+		)
+	}
+	return new Set( list )
 }
 
 /**
@@ -144,9 +177,34 @@ export async function resolveConfig( raw, configDir ) {
 		}
 	}
 
+	if ( merged.marker.shorthand !== true && merged.marker.shorthand !== false ) {
+		throw new Error( 'config: marker.shorthand must be true or false' )
+	}
+
+	if ( !DOCUMENTATION_MODES.includes( merged.messages.documentation ) ) {
+		throw new Error(
+			`config: messages.documentation must be one of ${ DOCUMENTATION_MODES.join( ', ' ) }`
+		)
+	}
+	if ( typeof merged.messages.documentationPlaceholder !== 'string' ||
+		merged.messages.documentationPlaceholder.trim() === '' ) {
+		throw new Error( 'config: messages.documentationPlaceholder must be a non-empty string' )
+	}
+
+	if ( merged.keys.namespace !== undefined ) {
+		throw new Error(
+			'config: keys.namespace is no longer supported — keys are global across all source ' +
+			'files, and keys.prefix is added to every key in the catalogue files'
+		)
+	}
+	if ( typeof merged.keys.prefix !== 'string' ) {
+		throw new Error( 'config: keys.prefix must be a string; use "" for no prefix' )
+	}
 	const keyPattern = merged.keys.pattern instanceof RegExp ?
 		merged.keys.pattern :
 			new RegExp( merged.keys.pattern )
+
+	const include = await resolveLocaleAllowlist( merged.locales.include, configDir )
 
 	// Fallback: a map, a function, or a module exporting one. The library never
 	// asks what languages exist — only what chain to walk for a locale it found.
@@ -166,11 +224,6 @@ export async function resolveConfig( raw, configDir ) {
 	let outputPath = merged.output.path
 	if ( typeof outputPath === 'string' && isModuleSpecifier( outputPath ) ) {
 		outputPath = await importDefault( outputPath, configDir )
-	}
-
-	let namespace = merged.keys.namespace
-	if ( typeof namespace === 'string' ) {
-		namespace = await importDefault( namespace, configDir )
 	}
 
 	return {
@@ -193,8 +246,8 @@ export async function resolveConfig( raw, configDir ) {
 			dir: resolve( configDir, merged.output.dir ),
 			path: outputPath
 		},
-		locales: { ...merged.locales, fallback },
-		keys: { ...merged.keys, pattern: keyPattern, namespace },
+		locales: { ...merged.locales, fallback, include },
+		keys: { ...merged.keys, pattern: keyPattern },
 		marker: merged.marker,
 		ownership: {
 			...merged.ownership,
