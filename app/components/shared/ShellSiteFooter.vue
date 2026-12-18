@@ -18,7 +18,7 @@ import {
  * translatable keys as the header) in Montserrat. Not the Figma horizontal
  * 227×14px footer logo asset yet.
  * Legal copy includes outbound links to Foundation policy pages and the CC BY-SA license
- * deed (`config/siteFooter.ts`).
+ * deed (`config/siteFooter.ts`). The About link is an internal route (`/about`).
  *
  * **Spacing:** `padding-block-start: --spacing-150` (24px), `padding-block-end: --spacing-200`
  * (32px) — matches start section nav scroll-end inset for symmetry at the page bottom.
@@ -29,6 +29,7 @@ const footerAccessibleLabel = computed( () => $bananaI18n( 'footer-aria-label' )
 const footerBrandAccessibleLabel = computed( () => $bananaI18n( 'app-title' ) )
 const brandWordmarkTopLabel = computed( () => $bananaI18n( 'brand-wordmark-wikimedia' ) )
 const brandWordmarkBottomLabel = computed( () => $bananaI18n( 'brand-wordmark-developer-portal' ) )
+const aboutLabel = computed( () => $bananaI18n( 'footer-about' ) )
 const privacyPolicyLabel = computed( () => $bananaI18n( 'footer-privacy-policy' ) )
 const termsOfUseLabel = computed( () => $bananaI18n( 'footer-terms-of-use' ) )
 const attributionCreatedBySentence = computed( () => $bananaI18n( 'footer-attribution-sentence-created-by' ) )
@@ -65,6 +66,10 @@ const policyNavLabel = computed( () => $bananaI18n( 'footer-policy-nav-label' ) 
 					class="shell-site-footer__policy-nav"
 					:aria-label="policyNavLabel"
 				>
+					<NuxtLink
+						class="shell-site-footer__link"
+						to="/about"
+					>{{ aboutLabel }}</NuxtLink>
 					<a
 						class="shell-site-footer__link"
 						:href="SITE_FOOTER_PRIVACY_POLICY_URL"

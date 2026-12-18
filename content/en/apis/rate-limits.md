@@ -1,69 +1,184 @@
----
-status: mockup
----
-
 # Rate limits
 
-Requests to Wikimedia APIs are subject to rate limiting to protect Wikimedia infrastructure from overloading and to ensure fair access to resources for all clients.
+Rate limits protect Wikimedia infrastructure and ensure fair access for all clients.
 
 ## Best practices
 
-To avoid being rate limited, clients should follow these best practices and the rules in the [robot policy](https://wikitech.wikimedia.org/wiki/Robot_policy). In particular, clients should:
+To avoid unexpected rate limits, follow these best practices:
 
-- Include a meaningful User-Agent header that includes contact information such as an email or full URL. For example: `CoolBot/0.0 (https://example.org/coolbot/; coolbot@example.org) generic-library/0.0`. For more information, see the [User-Agent policy](https://foundation.wikimedia.org/wiki/Policy:Wikimedia_Foundation_User-Agent_Policy).
-- Implement cookie support when using [bot passwords](/wiki/Manual:Bot_passwords) or [OAuth](/wiki/OAuth/For_Developers) to authenticate. However, multi-user OAuth 2 apps should not send cookies.
-- Limit the number of concurrent requests to 3 or fewer.
-- Follow API-specific guidelines, such as [Action API etiquette](/wiki/API:Etiquette).
-- Respect the Retry-After header provided with a 429 Too Many Requests status code.
-
-Community members that need a higher rate of access should:
-
-- Request the [bot flag](/wiki/Manual:Bots) from your local wiki community. Community-approved bots get higher rate limits.
-- Where appropriate, consider running your bot in Toolforge or another [Wikimedia Cloud Services](https://wikitech.wikimedia.org/wiki/Help:Cloud_Services_introduction) offering.
-
-If you require high-volume, commercial access:
-
-- [Wikimedia Enterprise](https://enterprise.wikimedia.com/) APIs are available with free access for all users up to certain speed and volume limits.
-- [Commercial rates](https://enterprise.wikimedia.com/pricing/) are offered for those who require higher speed, volumes, or SLA requirements.
+- Identify requests using a User-Agent header that includes your contact information.
+- Limit the number of concurrent requests to three or fewer.
+- If you receive a 429 Too Many Requests response, wait the amount of time specified by the Retry-After HTTP header before retrying the request.
+- If you're authenticating using a personal API token or bot password, make sure your client returns cookies set by the server.
+- Follow any additional guidelines in the API's reference documentation.
 
 ## Limits
 
-Rate limits take into account the client's identity and level of access. Below is an overview of rate limits grouped by the type of client ([caveats](#caveats) apply). They are enforced per-minute to help smooth out API traffic and minimize the impact on any user that inadvertently hits a rate limit. Limits have been set at a level that is high enough to still allow for short bursts of requests.
+Rate limits are based on the client's identity and method of access.
 
-| Group | Description | Limit (req/min) |
-|---|---|---|
-| Unidentified | Requests with no identifying characteristics other than IP address | 10 |
-| Unidentified | Requests made from a web browser by an unauthenticated user | 200 |
-| User-Agent only | Unauthenticated bot requests with a compliant User-Agent header | 200 |
-| User-Agent only | Requests from third-party MediaWiki wikis (for example via InstantCommons) | 200 |
-| Authenticated | Authenticated requests from users who are new or have few edits | 200 |
-| Authenticated | Authenticated requests from users who are established editors | 2000 |
-| Authenticated | Authenticated requests from users with extended global rights (e.g. stewards) | Exempt¹ |
-| Authenticated | Authenticated requests from bot accounts with a bot flag on any wiki | Exempt¹ |
-| Wikimedia Cloud Services (WMCS) | Server-side requests from WMCS with a compliant User-Agent | Exempt¹ |
-| Known client | Requests from clients granted an exemption by the Wikimedia Foundation | Exempt¹ |
+<table style="border-collapse: collapse;">
+  <thead>
+    <tr>
+      <th style="border: 1px solid #eaecf0; padding: 4px 8px;">Group</th>
+      <th style="border: 1px solid #eaecf0; padding: 4px 8px;">Description</th>
+      <th style="border: 1px solid #eaecf0; padding: 4px 8px;">Limit (requests per minute)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td rowspan="2" style="vertical-align: top; border: 1px solid #eaecf0; padding: 4px 8px;">Unidentified</td>
+      <td style="border: 1px solid #eaecf0; padding: 4px 8px;">Requests with no identifying characteristics other than an IP address</td>
+      <td style="border: 1px solid #eaecf0; padding: 4px 8px;">10</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #eaecf0; padding: 4px 8px;">Requests made from a web browser by an unauthenticated user</td>
+      <td style="border: 1px solid #eaecf0; padding: 4px 8px;">200</td>
+    </tr>
+    <tr>
+      <td rowspan="2" style="vertical-align: top; border: 1px solid #eaecf0; padding: 4px 8px;">User-Agent only</td>
+      <td style="border: 1px solid #eaecf0; padding: 4px 8px;">Unauthenticated requests with a compliant User-Agent header</td>
+      <td style="border: 1px solid #eaecf0; padding: 4px 8px;">200</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #eaecf0; padding: 4px 8px;">Requests from third-party MediaWiki wikis</td>
+      <td style="border: 1px solid #eaecf0; padding: 4px 8px;">200</td>
+    </tr>
+    <tr>
+      <td rowspan="4" style="vertical-align: top; border: 1px solid #eaecf0; padding: 4px 8px;">Authenticated</td>
+      <td style="border: 1px solid #eaecf0; padding: 4px 8px;">Authenticated requests from users who are new or have few edits</td>
+      <td style="border: 1px solid #eaecf0; padding: 4px 8px;">200</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #eaecf0; padding: 4px 8px;">Authenticated requests from users who are established editors</td>
+      <td style="border: 1px solid #eaecf0; padding: 4px 8px;">2,000</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #eaecf0; padding: 4px 8px;">Authenticated requests from users with extended global rights</td>
+      <td style="border: 1px solid #eaecf0; padding: 4px 8px;">Exempt</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #eaecf0; padding: 4px 8px;">Authenticated requests from bot accounts with a bot flag on any wiki</td>
+      <td style="border: 1px solid #eaecf0; padding: 4px 8px;">Exempt</td>
+    </tr>
+    <tr>
+      <td style="vertical-align: top; border: 1px solid #eaecf0; padding: 4px 8px;">Wikimedia Cloud Services</td>
+      <td style="border: 1px solid #eaecf0; padding: 4px 8px;">Server-side requests from Wikimedia Cloud Services with a compliant User-Agent</td>
+      <td style="border: 1px solid #eaecf0; padding: 4px 8px;">Exempt</td>
+    </tr>
+    <tr>
+      <td style="vertical-align: top; border: 1px solid #eaecf0; padding: 4px 8px;">Known client</td>
+      <td style="border: 1px solid #eaecf0; padding: 4px 8px;">Requests from clients granted an exemption by the Wikimedia Foundation</td>
+      <td style="border: 1px solid #eaecf0; padding: 4px 8px;">Exempt</td>
+    </tr>
+  </tbody>
+</table>
 
-¹ Clients that are exempt from API rate limiting are still subject to [operational rate limits](https://wikitech.wikimedia.org/wiki/Requestctl) and the [Robot policy](https://wikitech.wikimedia.org/wiki/Robot_policy).
+::callout
+Clients that are exempt from rate limits are still subject to operational rate limits and the robot policy. [Learn more on Wikitech.](https://wikitech.wikimedia.org/wiki/External_request_limits)
+::
 
-### Action-based rate limits
+### User-Agent headers
 
-In addition to limits based on client identity, actions (such as editing pages, moving pages, and uploading files) are rate limited to prevent vandalism and other harmful behaviors. Action-based limits depend on the status of the user account and on the policy of the individual wiki. For example, most Wikimedia projects limit logged-out users to eight edits per minute. To learn more about actions and specific limits, see [Manual:Rate limits](/wiki/Manual:Rate_limits).
+Include a User-Agent header in your requests to identify your app and allow system administrators to contact you if a problem arises. [Learn more about User-Agent headers.](/apis/requests#identify-requests-with-a-user-agent)
+
+### Third-party wikis
+
+A special rate limit applies to requests from wikis outside of Wikimedia that use the MediaWiki software. [For example, learn about the InstantCommons feature.](https://www.mediawiki.org/wiki/Special:MyLanguage/InstantCommons)
+
+### Authentication and user rights
+
+Authenticated requests receive higher rate limits. [Learn how to authenticate with OAuth.](/apis/authentication)
+
+Specific rate limits for authenticated requests are based on the permissions of the authenticated account, including user accounts and bot accounts. Users with extended global rights, such as stewards, and bots with a bot flag are exempt from rate limits. [Learn more about user rights for Wikimedia accounts.](https://www.mediawiki.org/wiki/Special:MyLanguage/Help:User_rights_and_groups)
+
+### Wikimedia Cloud Services
+
+Wikimedia Cloud Services provides free hosting for community tools and bots through Toolforge and other services. Server-side requests from Wikimedia Cloud Services with a compliant User-Agent are exempt from rate limits. [Learn more about Wikimedia Cloud Services.](https://wikitech.wikimedia.org/wiki/Help:Cloud_Services_introduction)
+
+### Rate limits for actions
+
+In addition to limits based on client identity, actions (such as editing pages, moving pages, and uploading files) are rate limited to prevent vandalism and other harmful behaviors. Limits for actions depend on the status of the user account and on the policy of the individual wiki. For example, most Wikimedia projects limit logged-out users to eight edits per minute. [Learn more about limits for actions.](https://www.mediawiki.org/wiki/Special:MyLanguage/Manual:Rate_limits)
+
+## Special rate limits
+
+These Wikimedia APIs enforce special rate limits that apply only to that API.
+
+### Lift Wing API
+
+Get predictions from Wikimedia machine learning models. [Read the API reference (link TBD)]()
+
+<table style="border-collapse: collapse;">
+  <thead>
+    <tr>
+      <th style="border: 1px solid #eaecf0; padding: 4px 8px;">Group</th>
+      <th style="border: 1px solid #eaecf0; padding: 4px 8px;">Description</th>
+      <th style="border: 1px solid #eaecf0; padding: 4px 8px;">Limit (requests per hour)</th>
+      <th style="border: 1px solid #eaecf0; padding: 4px 8px;">Limit (requests per second)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td rowspan="2" style="vertical-align: top; border: 1px solid #eaecf0; padding: 4px 8px;">Unidentified</td>
+      <td style="border: 1px solid #eaecf0; padding: 4px 8px;">Requests with no identifying characteristics other than an IP address</td>
+      <td style="border: 1px solid #eaecf0; padding: 4px 8px;">50,000</td>
+      <td style="border: 1px solid #eaecf0; padding: 4px 8px;">15</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #eaecf0; padding: 4px 8px;">Requests made from a web browser by an unauthenticated user</td>
+      <td style="border: 1px solid #eaecf0; padding: 4px 8px;">50,000</td>
+      <td style="border: 1px solid #eaecf0; padding: 4px 8px;">50</td>
+    </tr>
+    <tr>
+      <td style="vertical-align: top; border: 1px solid #eaecf0; padding: 4px 8px;">User-Agent only</td>
+      <td style="border: 1px solid #eaecf0; padding: 4px 8px;">Unauthenticated requests with a compliant User-Agent header</td>
+      <td style="border: 1px solid #eaecf0; padding: 4px 8px;">50,000</td>
+      <td style="border: 1px solid #eaecf0; padding: 4px 8px;">15</td>
+    </tr>
+    <tr>
+      <td rowspan="2" style="vertical-align: top; border: 1px solid #eaecf0; padding: 4px 8px;">Authenticated</td>
+      <td style="border: 1px solid #eaecf0; padding: 4px 8px;">Authenticated requests from users</td>
+      <td style="border: 1px solid #eaecf0; padding: 4px 8px;">100,000</td>
+      <td style="border: 1px solid #eaecf0; padding: 4px 8px;">100</td>
+    </tr>
+    <tr>
+      <td style="border: 1px solid #eaecf0; padding: 4px 8px;">Authenticated requests from bot accounts with a bot flag on any wiki</td>
+      <td style="border: 1px solid #eaecf0; padding: 4px 8px;">200,000</td>
+      <td style="border: 1px solid #eaecf0; padding: 4px 8px;">200</td>
+    </tr>
+    <tr>
+      <td style="vertical-align: top; border: 1px solid #eaecf0; padding: 4px 8px;">Wikimedia Cloud Services</td>
+      <td style="border: 1px solid #eaecf0; padding: 4px 8px;">Server-side requests from Wikimedia Cloud Services with a compliant User-Agent</td>
+      <td style="border: 1px solid #eaecf0; padding: 4px 8px;">200,000</td>
+      <td style="border: 1px solid #eaecf0; padding: 4px 8px;">200</td>
+    </tr>
+    <tr>
+      <td style="vertical-align: top; border: 1px solid #eaecf0; padding: 4px 8px;">Known client</td>
+      <td style="border: 1px solid #eaecf0; padding: 4px 8px;">Requests from clients granted an exemption by the Wikimedia Foundation</td>
+      <td style="border: 1px solid #eaecf0; padding: 4px 8px;">200,000</td>
+      <td style="border: 1px solid #eaecf0; padding: 4px 8px;">200</td>
+    </tr>
+  </tbody>
+</table>
 
 ## Errors
 
-When a client exceeds its rate limit, the gateway responds with HTTP status code [429 (Too Many Requests)](https://en.wikipedia.org/wiki/List_of_HTTP_status_codes#429). Other components involved in handling the request may also respond with status 429 when per-client limits are exceeded, or with status 503 (Service Unavailable) when a backend system such as a database server is overloaded.
+When a client exceeds a rate limit, the API responds with HTTP status code 429 (Too Many Requests). You may also receive a 503 (Service Unavailable) response when the system is overloaded.
 
-Responses with status code 429 or 503 typically also have the Retry-After header set, indicating how long the client should wait until it retries the request. If no such header is present, clients should wait at least five seconds, or implement [exponential back-off](https://en.wikipedia.org/wiki/Exponential_backoff).
+Responses with status code 429 or 503 typically also have the Retry-After header set, indicating how long the client should wait until it retries the request. If no Retry-After header is present, clients should wait at least five seconds or implement exponential back-off. [Learn about exponential backoff on Wikipedia.](https://en.wikipedia.org/wiki/Exponential_backoff)
 
-## Caveats
+## High-volume access
 
-Operators of API clients should be aware of the following edge cases and pitfalls:
+To get higher rate limits, community members can take these steps:
 
-- The limits described above do not apply to the [Lift Wing API](https://wikitech.wikimedia.org/wiki/Machine_Learning/LiftWing/API). To learn about rate limits for the Lift Wing API, see the [documentation on Wikitech](https://wikitech.wikimedia.org/wiki/Machine_Learning/LiftWing/API/External_usage#Rate_limits_for_external_usage).
-- [OAuth 1](/wiki/OAuth/For_Developers#OAuth_1.0a) access tokens are not supported on their own by the rate limit infrastructure. Requests using OAuth 1 tokens will be treated as unauthenticated with respect to rate limiting, unless you also send cookies with the request.
-- Elevated rate limits embedded directly in some older [owner-only](/wiki/OAuth/Owner-only_consumers) tokens are ignored by the new rate limiting infrastructure (but are still used for endpoints on api.wikimedia.org, see [T409305](https://phabricator.wikimedia.org/T409305)). Going forward, rate limits will be determined by a user's current privileges, not limits assigned at the time of token creation.
-- Generally, a *refresh-token flow* or *client-credentials flow* would be preferred over direct use of owner-only tokens for OAuth 2.0, but support for that is still limited (see [T407987](https://phabricator.wikimedia.org/T407987) and [T412214](https://phabricator.wikimedia.org/T412214)). For now, clients should support session cookies to be used along with OAuth tokens. This allows the correct rate limit class to be applied.
+- Authenticate using the OAuth authorization code flow or client credentials flow. [Learn more about authentication.](/apis/authentication)
+- Run your client in Toolforge or another Wikimedia Cloud Service. [Learn more about Wikimedia Cloud Services.](https://wikitech.wikimedia.org/wiki/Help:Cloud_Services_introduction)
+- Request the bot flag from your local wiki community. [Learn more about the bot flag.](https://www.mediawiki.org/wiki/Special:MyLanguage/Manual:Bots)
 
-## Get help
+For commercial use, Wikimedia Enterprise offers high-volume API access to Wikimedia content and data. [Learn more about Wikimedia Enterprise.](https://enterprise.wikimedia.com/)
 
-Bot operators who are unsure how to get the access they need can contact the Wikimedia Foundation at bot-traffic@wikimedia.org.
+## Resources
+
+- [Contact the Wikimedia Foundation to get help with access for bots](https://wikitech.wikimedia.org/wiki/Bot_traffic)
+- [Robot policy](https://wikitech.wikimedia.org/wiki/Robot_policy)
+- [Frequently asked questions about Wikimedia API rate limits](https://www.mediawiki.org/wiki/Special:MyLanguage/Wikimedia_APIs/Rate_limits/FAQ)
+- [Technical overview of rate limiting in Wikimedia infrastructure](https://wikitech.wikimedia.org/wiki/External_request_limits)

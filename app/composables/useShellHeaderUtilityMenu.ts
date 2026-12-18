@@ -44,23 +44,6 @@ export function useShellHeaderUtilityMenu() {
 			}
 		]
 
-		if ( isLoggedIn.value && username.value ) {
-			items.push( {
-				label: isolatePickerLabel( username.value ),
-				value: UTILITY_MENU_VALUE.account,
-				icon: cdxIconUserAvatar
-			} )
-			items.push( {
-				label: $bananaI18n( 'header-logout-label' ),
-				value: UTILITY_MENU_VALUE.logout
-			} )
-		} else {
-			items.push( {
-				label: $bananaI18n( 'header-login-label' ),
-				value: UTILITY_MENU_VALUE.login
-			} )
-		}
-
 		return items
 	} )
 
