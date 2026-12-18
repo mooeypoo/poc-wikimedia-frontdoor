@@ -20,7 +20,7 @@ If you are calling the API from browser-based JavaScript, you may not be able to
 
 Wikimedia API endpoints support conditional requests using ETags. You can use ETags to optimize your API calls when accessing the same resource multiple times
 
-To make a conditional GET request, send the the If-None-Match request header with the value of the `etag` response header. If the resource remains the same, the API returns HTTP status 304 (Not Modified). If the resource has changed, the API returns HTTP status 200 (OK) with the latest data and a new ETag.
+To make a conditional GET request, send the If-None-Match request header with the value of the `etag` response header. If the resource remains the same, the API returns HTTP status 304 (Not Modified). If the resource has changed, the API returns HTTP status 200 (OK) with the latest data and a new ETag.
 
 To make a conditional write request, send the If-Match request header with the value of the `etag` response header. This process detects whether the resource has changed since it was last fetched. If the resource has changed, the API returns HTTP status 412 (Precondition Failed). If the resource remains the same, the API completes the request normally.
 

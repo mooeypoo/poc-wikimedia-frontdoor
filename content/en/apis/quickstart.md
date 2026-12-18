@@ -331,7 +331,7 @@ Now that you can find, fetch, and attribute content from Wikipedia, start buildi
 
 Follow step-by-step guides to learn the basics of building with Wikimedia.
 
-### [Explore APIs](/apis/catalog)
+### [Browse APIs](/apis/catalog)
 
 Discover APIs by project and topic.
 
