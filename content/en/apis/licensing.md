@@ -1,6 +1,6 @@
 # Licensing and attribution
 
-You're free to use and distribute Wikimedia content as long as you follow the licensing requirements. Most Wikimedia content is available under the Creative Commons Attribution-ShareAlike license, although there are some exceptions.
+You're free to use and distribute Wikimedia content as long as you follow the licensing requirements. Most Wikimedia content is available under the Creative Commons Attribution-ShareAlike license, although there are some exceptions. [Learn about CC BY-SA.](https://creativecommons.org/licenses/by-sa/4.0/)
 
 ## Finding licenses
 
