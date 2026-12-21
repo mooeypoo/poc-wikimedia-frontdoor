@@ -54,10 +54,12 @@ understanding what it is.
 
 ## Install
 
-The package is not published to npm yet. To use it in another repository, copy
-this directory in as a workspace: see
-[docs/workflow.md](docs/workflow.md#setting-it-up-in-another-repository). Once
-published, it will install as:
+This is not published to npm, on purpose. It is packaged like a library so that it
+is easy to move between repositories, not because it is a released one. To use it
+elsewhere, copy this directory in as a workspace: see
+[docs/workflow.md](docs/workflow.md#setting-it-up-in-another-repository).
+
+If it proves useful enough to publish, it would install as:
 
 ```bash
 npm install --save-dev @wikimedia/banana-content banana-i18n

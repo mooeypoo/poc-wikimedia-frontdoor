@@ -100,6 +100,11 @@ automated pull requests (from translatewiki.net, for example), decide how this
 step happens before turning them on. Either a maintainer runs it on the import
 branch, or the import job runs it before it opens the pull request.
 
+Generating is a separate command that a person runs, not part of the site build.
+That keeps the generated pages in the diff, where they can be reviewed. It makes
+no network requests, so a repository that prefers to generate during its build or
+import job can do so.
+
 **Changed English text does not mark translations as outdated.** If you reword a
 message but keep its key, the old translations stay on the page, and neither the
 command nor the check warns you. If the meaning changed, use a new key.
@@ -190,7 +195,7 @@ Undo them, and the check must pass.
 You need Node 22 or later. The steps do not depend on Nuxt: any site that reads
 content files from per-locale paths will work.
 
-**1. Copy the library.** It is not published to npm. Copy the whole
+**1. Copy the library.** It is deliberately not published to npm. Copy the whole
 `packages/banana-content/` directory. It imports nothing from outside itself.
 
 **2. Register it** in the root `package.json`:

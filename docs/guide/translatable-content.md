@@ -163,7 +163,9 @@ as a translation-losing operation.
 
 Two smaller decisions worth making explicitly rather than inheriting:
 
-- **Standalone command or build step.** Today it is a deliberate command with
+- **Standalone command or build step.** Decided for this repository: it stays a
+  standalone command, for translation-only changes too. The production repository
+  may reconsider. Today it is a deliberate command with
   committed output, matching every other generator here. Unlike them it makes no
   network calls, so its output is a pure function of committed inputs and a
   `prebuild` hook would be defensible. It was left standalone because committed
@@ -172,7 +174,9 @@ Two smaller decisions worth making explicitly rather than inheriting:
   cost of changing your mind is one line; the cost is diff volume across locales.
 - **Whether to extract the library.** If a second consumer appears, extraction is
   a directory move. If not, leaving it in-tree costs nothing. The decision is
-  driven by consumers, not by tidiness.
+  driven by consumers, not by tidiness. It is deliberately not on npm: the package
+  layout is there to make it easy to move. Publishing is an option if it proves
+  useful.
 
 If the production system consumes the package, it needs only a dependency and a
 config file; see
@@ -211,8 +215,8 @@ manifest no longer matches the English source, or when any message has no real
 
 **Translation-only changes need a regenerate too.** A changed
 `i18n/content/<locale>.json` changes the generated pages, so the check fails until
-someone runs the command. Settle who does that before automated translatewiki.net
-imports are turned on.
+someone runs the command. Here that is done by hand; production should settle who
+or what does it before automated translatewiki.net imports are turned on.
 
 **Never hand-edit a file carrying `i18nGenerated: true`** — the next run deletes
 and rewrites it. Its `sourceFile` frontmatter names the file to edit instead.
