@@ -1,44 +1,59 @@
----
-status: mockup
----
-
 # Authentication
 
-Wikimedia APIs are free to use without an account, but following identification and authentication best practices offers higher rate limits and secure methods for write access.
+Authenticating an API request allows you to access resources and perform actions using a Wikimedia account. Wikimedia APIs require authentication for write requests. For read requests, authentication is supported but not required.
 
-## Client identification
+**Choose a type of authentication**:
 
-Wikimedia APIs require an HTTP [User-Agent header](https://en.wikipedia.org/wiki/User-Agent_header) for all requests. This helps identify your app and ensures that system administrators can contact you if a problem arises. Clients making requests without a User-Agent header may be blocked without notice. See the Wikimedia Foundation's [User-Agent policy](https://foundation.wikimedia.org/wiki/Special:MyLanguage/Policy:User-Agent_policy) for more information.
+:::navigation-card-grid
+::navigation-card{url="#authenticate-with-a-users-account" description="Allow users to log in to your app with their Wikimedia account."}
+::
 
-The User-Agent header can include a link to a user page on a Wikimedia wiki, a URL for a relevant external website, or an email address.
+::navigation-card{url="#authenticate-with-a-service-account" description="Authenticate as a service or bot that acts as itself."}
+::
 
-## OAuth authorization code flow
+::navigation-card{url="#authenticate-with-your-account" description="Run a script or tool using your Wikimedia account."}
+::
+:::
 
-To allow your app to interact with and access content on behalf of a user, use the [OAuth 2.0 authorization code flow](https://oauth.net/2/grant-types/authorization-code/). This provides a secure process for users to log in with their Wikimedia account and authorize your app. The OAuth 2.0 authorization code workflow can be used by server-side, client-side, and installed apps.
+## Manage API credentials
 
-The OAuth 2.0 authorization code workflow includes three steps: request authorization, get a token, and authenticate the request.
+You can create and manage API credentials using Wikimedia Meta-Wiki. [Manage API credentials on Meta-Wiki.](https://meta.wikimedia.org/wiki/Special:OAuthConsumerRegistration/list)
+
+::highlight
+If you're new to Wikimedia, create an account to be able to create and manage API credentials. [Create a Wikimedia account on Meta-Wiki.](https://auth.wikimedia.org/metawiki/w/index.php?title=Special:CreateAccount)
+::
+
+## Authenticate with a user's account
+
+Use this authentication method to integrate your app with users' Wikimedia accounts. Users can log in and authorize your app to access resources or perform actions using their account.
+
+::highlight
+**Protocol**: OAuth 2.0 authorization code flow<br>
+**Supports**: server-side apps, client-side apps, and installed apps
+::
 
 ### 1. Register an app
 
-To use the authorization code flow, you must select the "Authorization code" and "Refresh token" options in the "Allowed OAuth2 grant types" of the [OAuth 2.0 app registration form](https://meta.wikimedia.org/wiki/Special:OAuthConsumerRegistration/propose/oauth2). After registering the app, you'll be shown a client ID and secret. Make sure to store these credentials securely before exiting the dialog.
+Log in to Wikimedia Meta-Wiki, and complete the form to register an OAuth app. [Create credentials.](https://meta.wikimedia.org/wiki/Special:OAuthConsumerRegistration/propose/oauth2)
+
+After registering the app, the confirmation shows the client ID and secret. Make sure to store these credentials securely before exiting.
 
 #### Choosing a redirect URI
 
-To use the authorization code flow, you'll need to choose a redirect URI for your app. Following successful authorization, the authorization server redirects users to your app via this path. For mobile apps, read about [best practices for redirect URLs](https://www.oauth.com/oauth2-servers/redirect-uris/redirect-uris-native-apps/).
+To use the authorization code flow, choose a redirect URI for your app. Following successful authorization, the authorization server redirects users to your app via this path. [Learn about best practices for redirect URLs for mobile apps.](https://www.oauth.com/oauth2-servers/redirect-uris/redirect-uris-native-apps/)
 
 ### 2. Request authorization
 
-The first step in the workflow is to exchange user approval for an authorization code. To request authorization, ask your users to click on a link containing the Wikimedia API authentication server URL, your client ID, and response type. This takes the user to a page on meta.wikimedia.org where they can log in with their Wikimedia account and approve the request.
+The first step in the workflow is to exchange user approval for an authorization code. To request authorization, ask your users to click on a link containing the Wikimedia API authentication server URL, your client ID, and the response type (`code`). This links takes the user to a page on Meta-Wiki where they can log in with their Wikimedia account and approve the request.
 
-:::code-block
-```bash
-# URL format for authorization requests
+:::code-block{label="URL format for authorization requests"}
+```http
 https://meta.wikimedia.org/w/rest.php/oauth2/authorize?client_id=YOUR_CLIENT_ID&response_type=code
 ```
 :::
 
 ::callout
-For mobile apps, desktop apps, Javascript apps, or other types of apps that publish client secrets in user-accessible code, include a [PKCE code challenge](#using-pkce-in-authorization-requests) in your authorization request.
+For mobile apps, desktop apps, Javascript apps, or other types of apps that publish client secrets in user-accessible code, include a Proof Key for Code Exchange (PKCE) in your authorization request. [Learn more about PKCE.](https://www.oauth.com/oauth2-servers/pkce/authorization-request/)
 ::
 
 If the user approves the request, they are redirected to your app's redirect URI with a query parameter (`code`) that contains the authorization code. Next, you will use this code to get an access token.
@@ -47,9 +62,8 @@ If the user approves the request, they are redirected to your app's redirect URI
 
 Now that you have an authorization code, you can use it to get an access token from the authentication server. To request an access token, submit a POST request using your authorization code, client ID, and client secret.
 
-:::code-block
+:::code-block{label="Request an access token using an authorization code"}
 ```bash
-# Request an access token using an authorization code
 curl -X POST -d 'grant_type=authorization_code' \
 -d 'code=YOUR_AUTHORIZATION_CODE' \
 -d 'client_id=YOUR_CLIENT_ID' \
@@ -60,25 +74,45 @@ https://meta.wikimedia.org/w/rest.php/oauth2/access_token
 
 The response contains an `access_token` and a `refresh_token`.
 
-### 4. Authenticate request
+### 4. Get information about the user
 
-To authenticate an API request, include the access token in the Authorization request header using the Bearer authentication scheme.
+You can use the access token to get information about the user's login profile to include in your app's UI.
 
-:::code-block
+:::code-block{label="Get information about a user"}
 ```bash
-# Get the Earth article from English Wikipedia
+curl -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+https://meta.wikimedia.org/w/rest.php/resource/profile
+```
+:::
+
+### 5. Authenticate requests
+
+To authenticate an API request, include the access token in the Authorization request header using the Bearer authentication scheme. Your access token is valid for the permissions enabled in your OAuth credentials.
+
+:::code-block{label="Fetch the Earth article from English Wikipedia"}
+```bash
 curl -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
 https://en.wikipedia.org/w/rest.php/v1/page/Earth/bare
 ```
 :::
 
-### 5. Refresh token
+::callout{type="warning"}
+#title
+Page edits by new users
 
-Access tokens have limited validity and expire after four hours. To get a new access token, submit a POST request using your refresh token, client ID, and client secret. Refresh tokens are valid for 365 days.[^1]
+#default
+Apps that allows users with new (not autoconfirmed) Wikimedia accounts to edit pages are required to implement hCaptcha using the ConfirmEdit library.
 
-:::code-block
+- [Learn about the definition of autoconfirmed.](https://meta.wikimedia.org/wiki/Registered_user#Autoconfirmed_status)
+- [Read the docs for ConfirmEdit.](https://doc.wikimedia.org/ConfirmEdit/master/js/js/index.html)
+::
+
+### 6. Refresh token
+
+Access tokens expire after four hours. To get a new access token, submit a POST request using your refresh token, client ID, and client secret. Refresh tokens are valid for 365 days.
+
+:::code-block{label="Request an access token using a refresh token"}
 ```bash
-# Request an access token using a refresh token
 curl -X POST -d 'grant_type=refresh_token' \
 -d 'refresh_token=YOUR_REFRESH_TOKEN' \
 -d 'client_id=OUR_CLIENT_ID' \
@@ -87,49 +121,28 @@ https://meta.wikimedia.org/w/rest.php/oauth2/access_token
 ```
 :::
 
-## Personal API tokens
+## Authenticate with a service account
 
-::callout
-Support for personal API tokens is currently a work in progress.
+Established bots and other automated services typically have their own Wikimedia account and set of permissions. This authentication method lets you authenticate API requests using a bot's account. Each Wikimedia project has its own policy for testing and approving bots, so see your local wiki to learn more before creating a bot account.
+
+::highlight
+**Protocol**: OAuth 2.0 client credentials flow<br>
+**Supports**: server-side apps
 ::
-
-Personal API tokens let you authenticate API requests on behalf of your Wikimedia account.
-
-### 1. Create token
-
-To use the authorization code flow, you must select the "This consumer is for use only by YourUsername" option in the [OAuth 2.0 app registration form](https://meta.wikimedia.org/wiki/Special:OAuthConsumerRegistration/propose/oauth2).
-
-### 2. Authenticate request
-
-To authenticate an API request, include your access token in the Authorization request header using the Bearer authentication scheme.
-
-:::code-block
-```bash
-# Get the Earth article from English Wikipedia
-curl -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
-https://en.wikipedia.org/w/rest.php/v1/page/Earth/bare
-```
-:::
-
-### 3. Implement cookies
-
-To receive a higher [rate limit](/wiki/Special:MyLanguage/Wikimedia_APIs/Rate_limits), clients that use prsonal API tokens must implement support for [returning cookies to the server](https://en.wikipedia.org/wiki/HTTP_cookie). For examples, see [OAuth/Owner-only consumers](/wiki/OAuth/Owner-only_consumers).
-
-## Client credentials flow
-
-The [OAuth 2.0 client credentials flow](https://oauth.net/2/grant-types/client-credentials/) uses a client ID and client secret to fetch an access token.
 
 ### 1. Create credentials
 
-To use the client credentials flow, you must select the "Client credentials" option in the "Allowed OAuth2 grant types" of the [OAuth 2.0 app registration form](https://meta.wikimedia.org/wiki/Special:OAuthConsumerRegistration/propose/oauth2). After creating the consumer, you'll be shown a client ID and secret. Make sure to store these credentials securely before exiting the dialog.
+Log in to Wikimedia Meta-Wiki with the bot's account, and complete the form to register a service. [Create credentials.](https://meta.wikimedia.org/wiki/Special:OAuthConsumerRegistration/propose/oauth2)
+
+After registering the service, the confirmation shows the client ID and secret. Make sure to store these credentials securely before exiting the dialog.
 
 ### 2. Get an access token
 
-To start the authentication process, use your client credentials to request an access token from the authentication server. The Wikimedia API uses meta.wikimedia.org as the authentication server. To request an access token, submit a POST request using your client ID and secret.
+To start the authentication process, request an access token from Meta-Wiki using your client ID and secret. The response contains an `access_token`.
 
-:::code-block
+
+:::code-block{label="Request an access token using a client ID and secret"}
 ```bash
-# Request an access token using a client ID and secret
 curl -X POST -d 'grant_type=client_credentials' \
 -d 'client_id=YOUR_CLIENT_ID' \
 -d 'client_secret=YOUR_CLIENT_SECRET' \
@@ -137,15 +150,12 @@ https://meta.wikimedia.org/w/rest.php/oauth2/access_token
 ```
 :::
 
-The response contains an `access_token`.
-
 ### 3. Authenticate your request
 
 To authenticate an API request, include the access token in the Authorization request header using the Bearer authentication scheme.
 
-:::code-block
+:::code-block{label="Get the Earth article from English Wikipedia"}
 ```bash
-# Get the Earth article from English Wikipedia
 curl -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
 https://en.wikipedia.org/w/rest.php/v1/page/Earth/bare
 ```
@@ -153,16 +163,41 @@ https://en.wikipedia.org/w/rest.php/v1/page/Earth/bare
 
 ### 4. Refresh the access token
 
-Access tokens have limited validity and expire after four hours[^2]. To get a new access token, re-submit the POST request in [step 2](#2-get-an-access-token).
+Access tokens have limited validity and expire after four hours. To get a new access token, re-submit the POST request in step 2.
 
-## Security best practices
+## Authenticate with your account
 
-OAuth is designed to keep secrets confidential during authentication and authorization. However, there are additional best practices that you can take to improve the security of your app.
+Personal API tokens let you authenticate API requests on behalf of your Wikimedia account. You can use personal API tokens for testing and evaluation, running scripts locally, and prototyping apps.
 
-### Storing client credentials
+::callout{type="warning"}
+Personal API tokens are tied to the account that created them and must be stored securely. Do not share or publish your personal API token.
+::
 
-API tokens and client secrets must be kept confidential and not submitted to public source control or exposed in user-accessible code.
+### 1. Create a token
 
-### Using PKCE in authorization requests
+Log in to Wikimedia Meta-Wiki with the bot's account, and complete the form to register a service. Remember to store your access token in a secure place, like a password manager. [Create a token.](https://meta.wikimedia.org/wiki/Special:OAuthConsumerRegistration/propose/oauth2)
 
-A Proof Key for Code Exchange (PKCE) is required for mobile, desktop, and single-page apps as part of the OAuth 2.0 authorization code flow. Visit the [OAuth documentation](https://www.oauth.com/oauth2-servers/pkce/authorization-request/) for information about using PKCE in authorization requests.
+### 2. Authenticate request
+
+To authenticate an API request, include your access token in the Authorization request header using the Bearer authentication scheme. Personal access tokens are valid indefinitely and do not expire.
+
+:::code-block{label="Get the Earth article from English Wikipedia"}
+```bash
+curl -H "Authorization: Bearer YOUR_ACCESS_TOKEN" \
+https://en.wikipedia.org/w/rest.php/v1/page/Earth/bare
+```
+:::
+
+To ensure that you receive the higher rate limit for authenticated requests, make sure your client returns cookies set by the server when using a personal API token.
+
+## Authenticate in the API explorer
+
+The API explorer allows you to make live API requests, including write operations. To use an access token in the API explorer, add a header with key `Authorization` and value `Bearer YOUR_TOKEN`.
+
+::callout{type="warning"}
+Write requests that you make in the API explorer modify live data on public wikis. To experiment safely, set the request URL to a test server, such as test.wikipedia.org.
+::
+
+## Authenticate using CSRF tokens
+
+For new apps, we recommend an authentication method that uses OAuth. If your app already uses cross-site request forgery (CSRF) tokens for API authentication, you can use CSRF tokens with Wikimedia API write operations that support the `token` parameter. [Learn more about CSRF tokens.](https://www.mediawiki.org/wiki/Special:MyLanguage/API:Tokens)

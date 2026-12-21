@@ -1,13 +1,11 @@
 ---
 sidebar: false
-status: mockup
 ---
 
 :::landing-hero
 # Build with Wikimedia
 
-The technology behind [Wikipedia](https://www.wikipedia.org/) and [other Wikimedia projects](https://wikimediafoundation.org/our-work/wikimedia-projects/) powers thousands of apps, tools and services. Explore live APIs, and connect with a global community of contributors.
-
+Access open knowledge from Wikimedia projects through free APIs and data sources.
 ::app-button{href="/get-started" label="Get started" size="large" icon-end="arrowNext"}
 ::
 :::
@@ -15,22 +13,33 @@ The technology behind [Wikipedia](https://www.wikipedia.org/) and [other Wikimed
 ::::landing-section
 ## What would you like to do?
 
-:::navigation-card-grid
-::navigation-card{url="/get-started/build-for-communities" title="Build for Wikimedia communities" description="Fetch wiki content, automate edits, and detect vandalism. Learn about hosting tool and bots using Wikimedia infrastructure." supporting-text="Learn about building tools →" leading-icon="userGroup"}
+:::navigation-card-grid{columns="2"}
+::navigation-card{url="/get-started/content" title="Use free knowledge in your apps" leading-icon="book"}
+
+Get Wikipedia articles, media files, dictionary entries, and other content to use in your projects and apps.
 ::
 
-::navigation-card{url="/get-started/data-for-research" title="Work with Wikimedia datasets for research" description="Power research and create visualizations using APIs and bulk downloads of Wikimedia projects' data." supporting-text="Learn about bulk data sources →" leading-icon="labFlask"}
+::navigation-card{url="/get-started/data" title="Work with open data" leading-icon="labFlask"}
+
+Use Wikimedia data to inform research, support machine learning, and create visualizations.
 ::
 
-::navigation-card{url="/get-started/wikimedia-enterprise" title="Use Wikimedia content for commercial use cases" description="Get high-volume access to Wikimedia content through APIs designed for search results, AI training, knowledge panels, and enriched experiences at scale." supporting-text="Learn about Wikimedia Enterprise →" title-logo="wikimediaEnterprise"}
+::navigation-card{url="/get-started/communities" title="Build for Wikimedia communities" leading-icon="robot"}
+
+Create tools, bots, and features that support wiki contributors and readers.
+::
+
+::navigation-card{url="/get-started/commercial-use" title="Build for commercial use cases" title-logo="wikimediaEnterprise"}
+
+Get high-volume access to Wikimedia content and data using enterprise APIs and services.
 ::
 :::
 ::::
 
 :::::landing-band{variant="apis"}
-## Build and learn with Wikimedia APIs
+## Discover global information trends
 
-::::landing-api-demo{explore-href="/explorer" explore-label="Explore Wikimedia APIs"}
+::::landing-api-demo{explore-href="/" explore-label="Explore Wikimedia APIs"}
 Query analytics, articles, media, page history, and more across languages. Send requests and inspect responses right in your browser.
 
 ### List of most viewed English Wikipedia articles
@@ -49,18 +58,24 @@ curl -X GET "https://wikimedia.org/api/rest_v1/metrics/pageviews/top/en.wikipedi
 
 Tools, bots, and application highlights built by the Wikimedia technical community to support and enhance the projects that power free knowledge.
 
-:::navigation-card-grid
-::navigation-card{url="https://lexica-tool.toolforge.org/" title="Lexica" description="Simple and accessible editing of lexicographical data on Wikidata for everyone, everywhere." media="/images/landing/app-lexica.png" chips="award:Coolest Tool Award 2026" hide-external-icon}
+:::navigation-card-grid{columns="3"}
+::navigation-card{url="https://lexica-tool.toolforge.org/" title="Lexica" media="/images/landing/app-lexica.png" chips="award:Coolest Tool Award 2026" hide-external-icon}
+
+Accessible editing of lexicographical data on Wikidata for everyone, everywhere.
 ::
 
-::navigation-card{url="https://paulina.toolforge.org/" title="Paulina" description="A global, multilingual search interface for works and authors in the public domain using Wikidata and Python." media="/images/landing/app-paulina.png" chips="award:Coolest Tool Award 2025" hide-external-icon}
+::navigation-card{url="https://paulina.toolforge.org/" title="Paulina" media="/images/landing/app-paulina.png" chips="award:Coolest Tool Award 2025" hide-external-icon}
+
+A global, multilingual search interface for works and authors in the public domain using Wikidata and Python.
 ::
 
-::navigation-card{url="https://listen.hatnote.com/" title="Listen to Wikipedia" description="Multimedia visualizer which translates recent Wikipedia edits into a display of visuals and sounds." media="/images/landing/app-listen.png" chips="award:Coolest Tool Award 2020" hide-external-icon}
+::navigation-card{url="https://listen.hatnote.com/" title="Listen to Wikipedia" media="/images/landing/app-listen.png" chips="award:Coolest Tool Award 2020" hide-external-icon}
+
+Multimedia visualizer which translates recent Wikipedia edits into a display of visuals and sounds.
 ::
 :::
 
-::landing-section-cta{href="https://toolhub.wikimedia.org/" label="Discover more apps on Toolhub"}
+::landing-section-cta{href="/get-started/featured-apps" label="Discover more featured apps"}
 ::
 ::::
 
@@ -68,10 +83,14 @@ Tools, bots, and application highlights built by the Wikimedia technical communi
 ## Join the Wikimedia community
 
 :::navigation-card-grid{columns="2"}
-::navigation-card{url="/contribute" title="Contribute to Wikimedia open source" description="Help build the Wikimedia ecosystem with open source software." supporting-text="Start coding →" leading-icon="code"}
+::navigation-card{url="/contribute" title="Contribute to Wikimedia open source" leading-icon="code"}
+
+Help build the Wikimedia ecosystem with open source software.
 ::
 
-::navigation-card{url="/community" title="Connect with the Wikimedia developer community" description="Explore hackathons and events, and find opportunities for support and learning." supporting-text="Get involved →" leading-icon="userTalk"}
+::navigation-card{url="/community" title="Connect with the Wikimedia developer community" leading-icon="userTalk"}
+
+Explore hackathons and events, and find opportunities for support and learning.
 ::
 :::
 ::::

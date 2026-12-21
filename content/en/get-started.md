@@ -1,63 +1,72 @@
----
-status: 0 draft
----
-
 # Get started
 
-Welcome to the Wikimedia Developer Portal! Start here to learn about APIs for accessing Wikipedia and other Wikimedia projects, as well as open data sets and resources for building tools and bots.
-
-::highlight
-Ready to start using Wikimedia APIs? [**Go to the quick start →**](/get-started/quick-start)
-::
-
-## New to Wikimedia?
-
-We're so happy you're here! Read the [introduction](/get-started/about-wikimedia) to learn about Wikimedia projects and technology.
-
-## Build for Wikimedia communities
-
-Communities are the heart of the Wikimedia movement. Whether you're interested in automating tasks for wiki editors, accessing open data for research, or expanding the reach of free knowledge, you can find APIs, data sets, and hosting options to support you and your community.
+Welcome to the Wikimedia Developer Portal! Start here to learn about building with content and data from Wikipedia and other Wikimedia projects.
 
 :::navigation-card-grid
-::navigation-card{url="/get-started/wiki-content" title="Use wiki content" description="Access articles from Wikipedia, media files, structured data, and more with public APIs and downloads."}
+::navigation-card{url="/get-started/about" title="Learn about Wikimedia"}
+
+Read the introduction to Wikimedia projects and technology.
 ::
 
-::navigation-card{url="/get-started/open-data" title="Access open data" description="Explore public data that you can use in research and machine learning."}
-::
+::navigation-card{url="/get-started/agents" title="Work with AI agents"}
 
-::navigation-card{url="/get-started/on-wiki" title="Build on-wiki features" description="Learn how to help readers and editors by adding features to Wikimedia wikis."}
-::
-
-::navigation-card{url="/get-started/tools-and-bots" title="Build tools and bots" description="Tools and bots make it easier to edit and maintain Wikimedia projects."}
+Find best practices for using AI agents to work with Wikimedia developer tools.
 ::
 :::
 
-## Get high-volume and commercial access
-
-Create product experiences backed by human-curated free knowledge using APIs designed for commercial and high-volume access.
+## Start building
 
 :::navigation-card-grid
-::navigation-card{url="/get-started/wikimedia-enterprise" title="About Wikimedia Enterprise" description="Learn how Wikimedia Enterprise APIs provide realtime and on-demand access to Wikimedia content."}
+::navigation-card{url="/get-started/content" title="Use Wikimedia content in your apps" leading-icon="book"}
+
+Get Wikipedia articles, media files, dictionary entries, and other content to use in your projects and apps.
 ::
 
-::navigation-card{url="/get-started/commercial-use-cases" title="Commercial use cases" description="Explore ways to use Wikimedia Enterprise in your products, from machine learning to misinformation defense."}
+::navigation-card{url="/get-started/data" title="Work with Wikimedia data" leading-icon="labFlask"}
+
+Use Wikimedia data to inform research, support machine learning, and create visualizations.
 ::
 
-::navigation-card{url="/get-started/data-for-research" title="Bulk data for research" description="Wikimedia offers bulk datasets that you can use to answer research questions."}
+::navigation-card{url="/get-started/communities" title="Build for Wikimedia communities" leading-icon="robot"}
+
+Create tools, bots, and features that support wiki contributors and readers.
+::
+
+::navigation-card{url="/get-started/commercial-use" title="Build for commercial use cases" title-logo="wikimediaEnterprise"}
+
+Get high-volume access to Wikimedia content and data using enterprise APIs and services.
 ::
 :::
 
 ## Explore
 
-Get inspired and discover more ways to get started.
+:::navigation-card-grid
+::navigation-card{url="/get-started/featured-apps" title="Browse featured apps"}
+
+See examples of apps and data visualizations built with Wikimedia content and data.
+::
+
+::navigation-card{url="/get-started/tutorials" title="Learn with tutorials"}
+
+Follow step-by-step guides to learn the basics of building with Wikimedia.
+::
+
+::navigation-card{url="/apis/catalog" title="Browse APIs"}
+
+Find APIs by project and use case.
+::
+:::
+
+## Join the community
 
 :::navigation-card-grid
-::navigation-card{url="/get-started/featured-apps" title="Featured apps" description="See examples of open source apps and data visualizations built with Wikimedia content and data."}
+::navigation-card{url="/contribute" title="Contribute to Wikimedia open source"}
+
+Help build the Wikimedia ecosystem with open source software.
 ::
 
-::navigation-card{url="/get-started/tutorials" title="Tutorials" description="Follow coding exercises with step-by-step guidance."}
-::
+::navigation-card{url="/community" title="Connect with the Wikimedia developer community"}
 
-::navigation-card{url="/get-started/by-language" title="Browse by programming language" description="Find client libraries, example apps, and open source projects in your preferred coding languages."}
+Explore hackathons and events, and find opportunities for support and learning.
 ::
 :::

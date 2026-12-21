@@ -6,7 +6,7 @@
  * implementation keeps **main-column width only** (see `DESIGN_REQUIREMENTS.md` → Footer).
  */
 export const SITE_FOOTER_PRIVACY_POLICY_URL =
-	'https://foundation.wikimedia.org/wiki/Privacy_policy'
+	'https://wikimediafoundation.org/privacy-policy/'
 
 export const SITE_FOOTER_TERMS_OF_USE_URL =
 	'https://foundation.wikimedia.org/wiki/Terms_of_Use'
