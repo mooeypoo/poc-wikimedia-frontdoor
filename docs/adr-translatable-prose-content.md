@@ -443,7 +443,7 @@ hidden assumption about Markdown.
 
 ## 12. The demo page
 
-> **Amended by §14.10.** The demo source now uses the short syntax throughout; its catalogues and generated pages are byte-identical to before.
+> **Amended by §14.10.** The demo source now uses the short syntax throughout; the conversion itself left its catalogues and generated pages byte-identical, and a "Get help with open data" section was then added to exercise the new forms.
 
 **Decision:** `content-i18n/experiments/open-data.md` is the first and only source, adapted from the hand-authored `content/en/get-started/open-data.md`. The authored page is **not** touched and the demo does not take its slug.
 
@@ -591,6 +591,7 @@ The implementation is in `packages/banana-content/` (see its `CHANGELOG.md` for 
 - **banana-i18n parse failures are reported, not thrown.** banana's full parser runs only when a message contains `{{`, and it throws on any lone `{` or `}` elsewhere in that message. The run now reports this against the key and locale instead of crashing.
 - **The leak check skips deliberate escapes** (`\::[`, `\:message[`), which it previously reported as unexpanded markers.
 - **The demo source** (`content-i18n/`) was converted to the short syntax with no `qqq` attributes. Its `en.json`, every translation fixture and all eight generated pages are byte-identical to before; `qqq.json` changed only in its `@metadata` note, which no longer says it is generated.
+- **A content update was then taken through the whole cycle** on that page: a "Get help with open data" section using a multiline message with a parameter value (`::[key 1='…']` … `::[/key]`), and a shared string repeated in place with identical text. The run added two `qqq.json` placeholders and changed nothing else in that file; `--check` failed until they were replaced by hand; `he` and `es` were translated by hand and the pseudo-localized stubs refreshed.
 
 ---
 

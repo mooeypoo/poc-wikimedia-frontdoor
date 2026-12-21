@@ -61,3 +61,9 @@ You do not need an account or an API key to read it, though Wikimedia asks that 
 ::navigation-card{url="/get-started/tutorials" title="Browse all tutorials" description="Browse featured tutorials."}
 ::
 :::
+
+## Get help with open data
+
+If a dataset is missing, out of date, or hard to use, report it on ‪Phabricator‬, where Wikimedia projects track **bugs and feature requests**.
+
+For questions about finding or using data, see the [Get help](/get-help) page.

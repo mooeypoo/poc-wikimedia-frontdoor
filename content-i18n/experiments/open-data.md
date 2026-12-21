@@ -75,9 +75,17 @@ You do not need an account or an API key to read it, though Wikimedia asks that 
 ::define[experiments-open-data-card-all-tutorials-description](Browse featured tutorials.)
 
 :::navigation-card-grid
-::navigation-card{url="https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/tutorials/compare-page-metrics.html" title="::[experiments-open-data-card-metrics-title]" description="::[experiments-open-data-card-metrics-description]" supporting-text="::[shared-read-the-tutorial]"}
+::navigation-card{url="https://doc.wikimedia.org/generated-data-platform/aqs/analytics-api/tutorials/compare-page-metrics.html" title="::[experiments-open-data-card-metrics-title]" description="::[experiments-open-data-card-metrics-description]" supporting-text="::[shared-read-the-tutorial](Read the tutorial)"}
 ::
 
 ::navigation-card{url="/get-started/tutorials" title="::[experiments-open-data-card-all-tutorials-title]" description="::[experiments-open-data-card-all-tutorials-description]"}
 ::
 :::
+
+## ::[experiments-open-data-heading-get-help](Get help with open data)
+
+::[experiments-open-data-get-help-intro 1='Phabricator']
+If a dataset is missing, out of date, or hard to use, report it on {{BIDI:$1}}, where Wikimedia projects track **bugs and feature requests**.
+
+For questions about finding or using data, see the [Get help](/get-help) page.
+::[/experiments-open-data-get-help-intro]
