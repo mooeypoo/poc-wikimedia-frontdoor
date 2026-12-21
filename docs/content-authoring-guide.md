@@ -538,7 +538,10 @@ will render as a raw key.
    pages, and `.banana-content-manifest.json` together.
 
 Translations arrive later, as `i18n/content/<locale>.json`. Re-run the command and
-that locale's page appears.
+that locale's page appears. CI fails on a translation-only PR until you do.
+
+The [workflow guide](../packages/banana-content/docs/workflow.md) covers the whole
+cycle, CI failures, and converting an existing hand-authored page.
 
 For the design behind all of this, see
 [`adr-translatable-prose-content.md`](./adr-translatable-prose-content.md), and

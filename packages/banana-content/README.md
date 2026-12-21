@@ -54,6 +54,11 @@ understanding what it is.
 
 ## Install
 
+The package is not published to npm yet. To use it in another repository, copy
+this directory in as a workspace: see
+[docs/workflow.md](docs/workflow.md#setting-it-up-in-another-repository). Once
+published, it will install as:
+
 ```bash
 npm install --save-dev @wikimedia/banana-content banana-i18n
 ```
@@ -263,6 +268,7 @@ the block forms occupy whole lines and JSON has nowhere to put them.
 
 ## Documentation
 
+- [docs/workflow.md](docs/workflow.md) — the full cycle from writing to merge, what to run in CI, and how to set this up in another repository
 - [docs/writing-guide.md](docs/writing-guide.md) — for content writers: what to type, what to escape, what errors mean
 - [docs/syntax.md](docs/syntax.md) — the complete marker syntax, keys, parameters, escaping
 - [docs/configuration.md](docs/configuration.md) — every config option

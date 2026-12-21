@@ -182,6 +182,9 @@ translations carry over. The porting checklist below lists exactly what to move.
 
 ## Operating it
 
+The full cycle, step by step, is in
+[the workflow guide](../../packages/banana-content/docs/workflow.md). In short:
+
 ```bash
 npm run generate-content-i18n                  # extract + generate
 npm run check:content-i18n                     # what CI runs; writes nothing
@@ -206,6 +209,11 @@ check:content-i18n`, which fails when `en.json`, a generated page or the
 manifest no longer matches the English source, or when any message has no real
 `qqq` note. All problems are listed in one run.
 
+**Translation-only changes need a regenerate too.** A changed
+`i18n/content/<locale>.json` changes the generated pages, so the check fails until
+someone runs the command. Settle who does that before automated translatewiki.net
+imports are turned on.
+
 **Never hand-edit a file carrying `i18nGenerated: true`** — the next run deletes
 and rewrites it. Its `sourceFile` frontmatter names the file to edit instead.
 
@@ -214,6 +222,12 @@ and rewrites it. Its `sourceFile` frontmatter names the file to edit instead.
 This repository is a prototype. Everything needed to rebuild the feature in the
 production frontdoor service is in this guide and the files it names; the pull
 request that introduced the short syntax collects the same material in one place.
+
+**Follow
+[the workflow guide](../../packages/banana-content/docs/workflow.md)** for the
+steps themselves: setup, the CI job, converting existing pages, and the cycle from
+writing to merge. It is written for any repository. This section covers only what is
+specific to frontdoor.
 
 **What to move.**
 
