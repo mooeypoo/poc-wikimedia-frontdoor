@@ -5,6 +5,10 @@
  *
  * Usage:
  *   banana-content [--config <path>] [--extract-only | --generate-only] [--check]
+ *
+ * `--check` is the CI guardrail: it writes nothing, and exits non-zero when the
+ * committed catalogues or generated files no longer match the sources, or when
+ * a message has no real translator documentation.
  */
 
 import { relative } from 'node:path'
@@ -16,7 +20,8 @@ const USAGE = `Usage: banana-content [options]
   --config <path>   Explicit config file, bypassing lookup
   --extract-only    Write message catalogues only
   --generate-only   Write output files only
-  --check           Validate and report; write nothing
+  --check           Validate, and fail if any generated file is out of date
+                    or any message lacks real qqq documentation; write nothing
   --help            Show this message
 `
 
@@ -110,7 +115,7 @@ export async function main() {
 	}
 
 	if ( options.check ) {
-		console.log( '✓ no errors' )
+		console.log( '✓ no errors; generated files are up to date' )
 		return 0
 	}
 
@@ -123,8 +128,23 @@ export async function main() {
 	for ( const path of result.written ) {
 		console.log( `✓ ${ relative( cwd, path ) }` )
 	}
+	if ( result.excludedLocales.length > 0 ) {
+		console.log(
+			`· not generated (not in locales.include): ${ result.excludedLocales.join( ', ' ) }`
+		)
+	}
 	for ( const entry of result.skipped ) {
 		console.log( `· skipped ${ entry.locale }/${ entry.path } (${ entry.percent }%)` )
+	}
+
+	// Last, so it is the final thing a writer sees after a run.
+	const { added } = result.documentation
+	if ( added.length > 0 ) {
+		console.log(
+			`\n${ added.length } missing qqq messages found. Edit these messages in ` +
+			`${ config.messages.documentationLocale }.json according to the style guide:\n` +
+			added.map( ( key ) => `  - ${ key }` ).join( '\n' )
+		)
 	}
 	return 0
 }

@@ -28,30 +28,48 @@ expands returned translations into one file per locale.
 content-i18n/<path>.md            source language, authored once
         │  npm run generate-content-i18n
         ▼
-i18n/content/en.json + qqq.json   extracted; generated, never hand-edited
+i18n/content/en.json              extracted; generated, never hand-edited
+i18n/content/qqq.json             translator documentation; hand-edited
 i18n/content/<locale>.json        translations return here; translator-owned
         ▼
 content/<locale>/<path>.md        generated, marked i18nGenerated: true
 ```
 
-Two marks do the work. A marker carrying `[...]` **defines** a key and its source
-text, and renders in place. One without **references** a key defined elsewhere:
+Authors mark text with a key and the text itself:
 
 ```md
-# :message[Access open data]{#title qqq="Page H1 and page title."}
+## ::[projects-heading](Wikimedia projects)
 
-::navigation-card{url="/explorer" title=":message{#card-title}"}
+::[projects-intro]
+Discover available content.
+::
+
+::define[read-more-on](Read more on {{BIDI:$1}} site)
+
+::navigation-card{url="/explorer" title="::[liftwing-title](Lift Wing API)" supporting-text="::[read-more-on 1='mediawiki.org']"}
 ::
 ```
 
-That split is what makes component attributes tractable — a reference contains no
-quote, pipe, or bracket, so it drops into `title="…"` safely — and it doubles as
-the mechanism for repeated strings.
+A marker with text **defines** a message and renders it in place; `::define`
+defines without rendering; a marker without text **references** a message
+defined elsewhere. Keys are **global** — one key is one message across every
+page — and the same key may be written more than once only with identical text.
+The complete syntax is in
+[packages/banana-content/docs/syntax.md](../../packages/banana-content/docs/syntax.md),
+and the writer-facing version in
+[writing-guide.md](../../packages/banana-content/docs/writing-guide.md).
 
-**Which locales get generated is a directory listing, not a configured list.** The
-generator emits a file for every `i18n/content/<locale>.json` that exists. Adding
-a translation is the whole act of adding a locale; there is no list to keep in
-sync, and no relationship to the language catalog's several hundred entries.
+**Translator documentation is hand-edited.** `qqq.json` is not generated: when a
+key has no entry the command adds one with the placeholder `"Content page
+message"` and lists it, and `npm run check:content-i18n` — run in CI — fails until
+every placeholder has been replaced.
+
+**Which locales get generated** is the intersection of three things: a
+`i18n/content/<locale>.json` exists, the locale is one of the portal's supported
+languages ([config/contentLocales.mjs](../../config/contentLocales.mjs), read from
+[config/languages.ts](../../config/languages.ts)), and the page meets the
+completeness threshold. Catalogues outside the supported list are still read, so
+fallback chains keep working.
 
 ## Where the boundary sits
 
@@ -65,13 +83,14 @@ adapter only two questions: *where does this file's metadata live*, and *at this
 position, which characters are dangerous?* Everything else is format-blind, which
 is why it works on file types it has never heard of.
 
-Language policy stays firmly on frontdoor's side. The library takes no locale
-list, and the one language question it asks — what fallback chain to walk for a
-locale it found on disk — frontdoor answers through
-[config/contentLocaleFallbacks.mjs](../../config/contentLocaleFallbacks.mjs),
-which reads [config/languages.ts](../../config/languages.ts). That means
-`LANGUAGE_OVERRIDES` governs generated content exactly as it governs the
-interface: one language policy, not two.
+Language policy stays firmly on frontdoor's side. The library never asks which
+languages exist. Frontdoor tells it two things, both read from
+[config/languages.ts](../../config/languages.ts): which locales it may generate
+([config/contentLocales.mjs](../../config/contentLocales.mjs)), and what fallback
+chain to walk for each
+([config/contentLocaleFallbacks.mjs](../../config/contentLocaleFallbacks.mjs)).
+That means `LANGUAGE_OVERRIDES` governs generated content exactly as it governs
+the interface: one language policy, not two.
 
 **The containment rule:** nothing under `packages/banana-content/` imports
 anything outside it. Hold new work to that — it is what makes extraction into a
@@ -81,18 +100,23 @@ standalone repository a `git mv` rather than a refactor.
 
 **Use directly.** These are production-shaped and worth carrying forward as-is:
 
-- The marker syntax and the definition/reference model.
+- The short marker syntax (`::[key](Text)`, `::[key]` … `::`, `::define`,
+  `::[/key]`) and the definition/reference model, with global keys and
+  identical-duplicate merging.
 - The escaping model: the stored message is the unescaped logical string, and the
   generator escapes per output context on the way out. This is a correctness
   requirement, not a nicety — a translated string is arbitrary text, and a
   translator's stray double quote would otherwise terminate an attribute and break
   the page.
-- banana owning the message format while this layer only transports `p1`…`pN` as
-  positional arguments. `{{BIDI:$1}}`, `{{FORMATNUM:$1}}` and `{{PLURAL:}}` belong
+- banana owning the message format while this layer only transports `1='…'`,
+  `2='…'` as positional arguments. `{{BIDI:$1}}`, `{{FORMATNUM:$1}}` and `{{PLURAL:}}` belong
   in the message, where a translator can see them.
 - Ownership as the union of a manifest and an in-file marker, and the refusal to
   overwrite anything unowned.
-- Deriving locales from catalogue files rather than a list.
+- Deriving locales from catalogue files, narrowed by the host's own supported-
+  language list rather than a second list.
+- Hand-edited `qqq.json` with generator-added placeholders, and `--check` as the
+  CI guardrail for drift and documentation.
 - The completeness threshold: below it, emit nothing and let content fallback
   serve a clean single-language page, rather than a page that is mostly source
   language with a few translated fragments — which for a right-to-left locale is
@@ -131,16 +155,17 @@ approach is to store a hash of the source text per key and report translations
 whose source hash has moved — cheap, and it turns a silent problem into a
 reviewable one. Not designed, let alone built.
 
-**3. A rename policy.** Keys are namespaced from the source file's path, so moving
-or renaming a source file renames every key it owns and orphans that file's
-translations. Orphans are reported and never deleted, so nothing is lost — but
-nothing is carried over either. Until there is a rename map, treat moving a
-message-driven page as a translation-losing operation, and decide deliberately
-whether the product needs better than that.
+**3. A key-rename policy.** Keys are global, so moving or renaming a source *file*
+no longer touches any key. Renaming a *key* still orphans its translations and its
+`qqq` entry. Orphans are reported and never deleted, so nothing is lost — but
+nothing is carried over either. Until there is a rename map, treat renaming a key
+as a translation-losing operation.
 
 Two smaller decisions worth making explicitly rather than inheriting:
 
-- **Standalone command or build step.** Today it is a deliberate command with
+- **Standalone command or build step.** Decided for this repository: it stays a
+  standalone command, for translation-only changes too. The production repository
+  may reconsider. Today it is a deliberate command with
   committed output, matching every other generator here. Unlike them it makes no
   network calls, so its output is a pure function of committed inputs and a
   `prebuild` hook would be defensible. It was left standalone because committed
@@ -149,19 +174,24 @@ Two smaller decisions worth making explicitly rather than inheriting:
   cost of changing your mind is one line; the cost is diff volume across locales.
 - **Whether to extract the library.** If a second consumer appears, extraction is
   a directory move. If not, leaving it in-tree costs nothing. The decision is
-  driven by consumers, not by tidiness.
+  driven by consumers, not by tidiness. It is deliberately not on npm: the package
+  layout is there to make it easy to move. Publishing is an option if it proves
+  useful.
 
 If the production system consumes the package, it needs only a dependency and a
 config file; see
 [packages/banana-content/README.md](../../packages/banana-content/README.md) for
 configuration, and reuse the marker syntax unchanged so existing source files and
-translations carry over.
+translations carry over. The porting checklist below lists exactly what to move.
 
 ## Operating it
 
+The full cycle, step by step, is in
+[the workflow guide](../../packages/banana-content/docs/workflow.md). In short:
+
 ```bash
 npm run generate-content-i18n                  # extract + generate
-npm run generate-content-i18n -- --check       # validate; write nothing
+npm run check:content-i18n                     # what CI runs; writes nothing
 npm run generate-content-i18n -- --extract-only
 npm run test:banana-content                    # the package's test suite
 ```
@@ -171,19 +201,85 @@ regenerates byte-identically and a real diff always means a real change. Review
 the diff and commit the source file, the catalogues, the generated pages and
 `.banana-content-manifest.json` together.
 
-Structural problems are **errors** and nothing at all is written: a key defined
-twice, a reference to nothing, a table broken by an unescaped pipe, output that
-would clobber a file the tool does not own. Softer problems are **warnings** and
-the run continues: a definition with no `qqq`, a translation for a key that no
-longer exists, a locale skipped for falling under the threshold.
+Structural problems are **errors** and nothing at all is written: one key with two
+different texts, a reference to nothing, a component inside a message, a table
+broken by an unescaped pipe, output that would clobber a file the tool does not
+own. Softer problems are **warnings** and the run continues: a translation or
+`qqq` entry for a key that no longer exists, a locale skipped for falling under
+the threshold.
+
+**CI** (`.github/workflows/ci.yml`, `test` job) runs `npm run
+check:content-i18n`, which fails when `en.json`, a generated page or the
+manifest no longer matches the English source, or when any message has no real
+`qqq` note. All problems are listed in one run.
+
+**Translation-only changes need a regenerate too.** A changed
+`i18n/content/<locale>.json` changes the generated pages, so the check fails until
+someone runs the command. Here that is done by hand; production should settle who
+or what does it before automated translatewiki.net imports are turned on.
 
 **Never hand-edit a file carrying `i18nGenerated: true`** — the next run deletes
 and rewrites it. Its `sourceFile` frontmatter names the file to edit instead.
 
+## Porting to the production service
+
+This repository is a prototype. Everything needed to rebuild the feature in the
+production frontdoor service is in this guide and the files it names; the pull
+request that introduced the short syntax collects the same material in one place.
+
+**Follow
+[the workflow guide](../../packages/banana-content/docs/workflow.md)** for the
+steps themselves: setup, the CI job, converting existing pages, and the cycle from
+writing to merge. It is written for any repository. This section covers only what is
+specific to frontdoor.
+
+**What to move.**
+
+| Move as-is | What it is |
+| :---- | :---- |
+| `packages/banana-content/` | The whole library: `src/`, `test/`, `docs/`, schema, README, CHANGELOG. Self-contained — it imports nothing outside its directory. |
+| `banana-content.config.json` | Frontdoor's configuration of it. |
+| `config/contentLocales.mjs`, `config/contentLocaleFallbacks.mjs` | The two answers frontdoor gives the library, both read from `config/languages.ts`. |
+| `npm` scripts `generate-content-i18n`, `check:content-i18n`, `test:banana-content` | `package.json` |
+| The `check:content-i18n` CI step | `.github/workflows/ci.yml`, after the tests |
+
+| Do not move | Why |
+| :---- | :---- |
+| `content-i18n/experiments/`, `content/*/experiments/` | Demo page, not product content. |
+| `i18n/content/*.json` except real translations | `he`/`es` are hand-written fixtures; the rest are pseudo-localized stubs. |
+| `scripts/generate-content-stub-translations.mjs` | Demo scaffolding. |
+
+**The content team's requirements, and where each is met.** Each is tested in
+`packages/banana-content/test/` — the ticket's own examples verbatim, in
+`shorthand.test.js`.
+
+| Requirement | Implementation | Docs |
+| :---- | :---- | :---- |
+| Single-line `::[key](Text)` | `src/core/markers.js` (`readShortMarker`, `parseInlineParts`) | syntax.md → Single line |
+| Multiline `::[key]` … `::` | `src/core/source.js` | syntax.md → Multiline |
+| Several messages in one paragraph | (falls out of the block form) | syntax.md → Multiline |
+| Reusable message with a parameter (`::define`, `::[key 1='x']`) | `src/core/source.js` | syntax.md → `::define`, References, Parameters |
+| Multiline message with parameter values | `src/core/source.js` (`::[/key]` look-ahead) | syntax.md → the named closer |
+| Content `en.json`/`qqq.json` separate from interface messages | `i18n/content/` | ADR §7 |
+| Duplicate keys: same text merged, different text an error | `src/core/catalog.js` | syntax.md → Duplicates |
+| qqq hand-edited; placeholders added and listed | `src/node/run.js` (`planCatalogs`), `src/node/cli.js` | configuration.md → `messages` |
+| Syntax correctness | parse errors (`markers.js`, `source.js`), message content rules (`src/core/messageText.js`) | syntax.md → What a message may contain |
+| CI fails on English changes not reflected in `en.json` | `src/node/run.js` (`findStale`) + CI step | configuration.md → `--check` |
+| Generate only supported locales | `locales.include` (`src/node/config.js`, `run.js`) | configuration.md → `locales` |
+
+**Decisions made along the way**, recorded with rationale in
+[ADR §14](../adr-translatable-prose-content.md#14-amendment-short-syntax-global-keys-hand-edited-qqq-locale-allowlist):
+global keys with the prefix applied only in catalogue files; `::[/key]` only for
+multiline messages with parameter values; no MDC components inside messages;
+banana-checker not used for qqq coverage (a placeholder would satisfy it).
+
 ## Known gaps
 
-- No TranslateWiki group, no stale-translation detection, and no rename map — see
-  above; these are the production blockers.
+- No TranslateWiki group, no stale-translation detection, and no key-rename map —
+  see above; these are the production blockers.
+- banana-i18n cannot parse a message that uses a `{{…}}` magic word **and**
+  contains a lone `{` or `}`. The run reports it against the key; the message has
+  to be reworded.
 - Ownership discovery parses every file under the output root, not just the ones
   this tool wrote. Negligible at current scale, wrong order of growth at large
   scale. The manifest half alone is O(generated files); the fix is to narrow the
@@ -200,6 +296,10 @@ and rewrites it. Its `sourceFile` frontmatter names the file to edit instead.
   language catalog is deliberately not an input to generation.
 - [packages/banana-content/README.md](../../packages/banana-content/README.md) —
   configuration, and the marker syntax and format adapter references.
+- [packages/banana-content/docs/writing-guide.md](../../packages/banana-content/docs/writing-guide.md) —
+  the syntax for content writers: what to type, what to escape, what errors mean.
+- [packages/banana-content/CHANGELOG.md](../../packages/banana-content/CHANGELOG.md) —
+  what changed in the short-syntax change set, with a migration guide.
 - [content-authoring-guide.md](../content-authoring-guide.md) Part 5 — the
   authoring workflow for content maintainers.
 - [language-and-internationalization.md](language-and-internationalization.md) —

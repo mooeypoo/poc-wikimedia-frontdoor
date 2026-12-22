@@ -11,7 +11,8 @@ expands the translations back into one output file per locale.
 src/<path>                        source language, authored once
         │  banana-content
         ▼
-messages/en.json + qqq.json       extracted for translators
+messages/en.json                  extracted for translators (generated)
+messages/qqq.json                 translator documentation (hand-edited)
 messages/<locale>.json            translations come back here
         │
         ▼
@@ -46,11 +47,19 @@ understanding what it is.
   two files into the catalogue directory — the source language and the
   documentation catalogue. Every other file there belongs to translators and is
   only ever read.
-- **It does not know what languages exist.** There is no locale list and no way
-  to configure one. The set of output locales *is* the set of catalogue files on
-  disk. Language policy belongs to the host project.
+- **It does not know what languages exist.** It reads every catalogue file on
+  disk. A host project may narrow which of those get output (`locales.include`),
+  typically by feeding in its own supported-language list — a filter over what
+  is on disk, never a list of what exists. Language policy belongs to the host.
 
 ## Install
+
+This is not published to npm, on purpose. It is packaged like a library so that it
+is easy to move between repositories, not because it is a released one. To use it
+elsewhere, copy this directory in as a workspace: see
+[docs/workflow.md](docs/workflow.md#setting-it-up-in-another-repository).
+
+If it proves useful enough to publish, it would install as:
 
 ```bash
 npm install --save-dev @wikimedia/banana-content banana-i18n
@@ -74,9 +83,13 @@ npm install --save-dev @wikimedia/banana-content banana-i18n
 **2. Author** — `content-i18n/about.md`:
 
 ```md
-# :message[Access open data]{#title qqq="Page H1 and page title."}
+# ::[open-data-title](Access open data)
 
-:message[Explore public data you can use in research.]{#intro qqq="Intro paragraph under the H1."}
+::[open-data-intro]
+Explore public data you can use in research.
+
+No account or API key needed.
+::
 ```
 
 **3. Run:**
@@ -85,22 +98,25 @@ npm install --save-dev @wikimedia/banana-content banana-i18n
 npx banana-content
 ```
 
-You get `i18n/content/en.json` and `qqq.json` to hand to translators, and
+You get `i18n/content/en.json` for translators, a `qqq.json` with a placeholder
+for each new key (replace them with real translator notes), and
 `content/en/about.md` with the markers expanded. Drop a translated
 `i18n/content/fr.json` beside them and re-run to get `content/fr/about.md` too.
 
-## The two marks
+## The syntax in one table
 
-A marker carrying `[...]` **defines** a key and its source text, and renders in
-place. One without **references** a key defined elsewhere:
+| Write | Means |
+| :---- | :---- |
+| `::[key](Text)` | A message, shown where it is written |
+| `::[key]` … `::` | A multi-line message, shown where it is written |
+| `::[key 1='x']` … `::[/key]` | A multi-line message with parameter values |
+| `::define[key](Text)` | A message defined for reuse; shows nothing |
+| `::[key]` in a line · `::[key 1='x']` | Use a message defined elsewhere |
 
-```md
-:message[Access open data]{#title qqq="Page H1."}     definition
-:message{#title}                                      reference
-```
-
-That split is also how repeated strings work, and how text lands inside a
-component attribute where a quoted definition would be unwieldy. See
+Keys are global — the same key means the same message in every file — and the
+same key may be written twice only with the same text. The original long syntax
+(`:message[Text]{#key}`) is still supported. See
+[docs/writing-guide.md](docs/writing-guide.md) for writers, and
 [docs/syntax.md](docs/syntax.md) for the full reference.
 
 ## Configuring it
@@ -147,13 +163,13 @@ same tokens for per-file exceptions, and a module specifier gives full control.
 
 ### `locales` — which files get generated
 
-**There is no locale list, and no way to configure one.** Output locales are
-exactly the catalogue files in `messages.dir`. Add `fr.json` and the next run
-produces French; delete it and the French output is removed. Language policy
-belongs to your project, not to this tool.
+Output locales come from the catalogue files in `messages.dir`: add `fr.json`
+and the next run produces French; delete it and the French output is removed.
 
-What you can configure is what happens to the locales it finds:
-
+- `locales.include` — an optional allowlist, as an array, a JSON file, or a
+  module (frontdoor feeds in its supported-language list). A locale is generated
+  only if its catalogue exists **and** it is listed **and** the threshold below
+  is met. Excluded catalogues are still read, for fallback chains.
 - `locales.fallback` — the chain walked when a key is missing from a locale's own
   catalogue. Defaults to `[locale, sourceLocale]`. Supply a map or a module if
   your project has a real fallback graph, so a Catalan reader gets Spanish before
@@ -164,6 +180,13 @@ What you can configure is what happens to the locales it finds:
   language, and on a right-to-left locale that is also directionally mixed.
   Emitting nothing lets your framework's own content fallback serve a clean
   single-language page instead. `0` emits everything.
+
+### `messages.documentation` — where translator notes live
+
+`catalog` (default): notes are written by hand in `qqq.json`. The generator only
+adds missing keys there, with a placeholder, and `--check` fails until every
+placeholder is replaced. `inline`: notes are `qqq='…'` attributes in the source,
+and `qqq.json` is generated.
 
 ### `ownership` — how files are reclaimed
 
@@ -183,11 +206,12 @@ output can safely share a directory with hand-authored files.
 ### Everything else
 
 `source.definitionsOnly` marks files that contribute definitions but emit no
-output — shared strings referenced from several pages. `keys.prefix` and
-`keys.pattern` set the reserved key namespace. `marker.name` and
-`marker.definitionsBlock` rename the directives, which you should only do to
-resolve a collision with your host format: renaming after adoption is a breaking
-change to every source file, and shared examples stop applying.
+output — shared strings referenced from several pages. `keys.prefix` is added to
+every key in the catalogue files (`""` for none), and `keys.pattern` validates
+keys as written. `marker.shorthand` turns the short syntax off, and
+`marker.name` / `marker.definitionsBlock` rename the long-form directives — do
+either only to resolve a collision with your host format: it is a breaking change
+to every source file.
 
 [docs/configuration.md](docs/configuration.md) is the exhaustive per-option
 reference.
@@ -196,17 +220,21 @@ reference.
 
 ```bash
 banana-content                    # extract, then generate
-banana-content --check            # validate and report; write nothing
+banana-content --check            # validate and compare with disk; write nothing
 banana-content --extract-only     # catalogues only
 banana-content --generate-only    # output files only
 banana-content --config <path>    # explicit config
 ```
 
-Structural problems are **errors** — a key defined twice, a reference to nothing,
-output that would clobber a file the tool does not own — and the run exits
-non-zero having written nothing at all. Softer problems are **warnings** and the
-run continues: a definition with no `qqq`, a translation for a key that no longer
-exists, a locale skipped for falling under the threshold.
+Structural problems are **errors** — one key with two different texts, a
+reference to nothing, a component inside a message, output that would clobber a
+file the tool does not own — and the run exits non-zero having written nothing at
+all. Softer problems are **warnings** and the run continues: a translation for a
+key that no longer exists, a locale skipped for falling under the threshold.
+
+`--check` is the CI guardrail: it also fails when the committed catalogues or
+generated files no longer match the sources (an English edit that was never
+regenerated), and when any message lacks real translator documentation.
 
 Output is deterministic: keys sorted, no timestamps, so an unchanged input
 regenerates byte-identically and a real diff always means a real change. Commit
@@ -235,14 +263,19 @@ the block forms occupy whole lines and JSON has nowhere to put them.
   [docs/configuration.md](docs/configuration.md#ownership).
 - **No fuzzy or stale-translation detection.** Changing the source text under a
   stable key leaves every translation of it silently stale.
-- **Renaming a source file renames every key it owns**, orphaning that file's
-  translations. Orphans are reported, never deleted.
+- **Renaming a key orphans its translations.** Orphans are reported, never
+  deleted. (Renaming or moving a source *file* no longer does: keys are global.)
+- **banana rejects a lone `{` or `}` in a message that uses `{{…}}`.** The run
+  reports it as an error against the key.
 
 ## Documentation
 
-- [docs/syntax.md](docs/syntax.md) — the marker syntax, keys, parameters, escaping
+- [docs/workflow.md](docs/workflow.md) — the full cycle from writing to merge, what to run in CI, and how to set this up in another repository
+- [docs/writing-guide.md](docs/writing-guide.md) — for content writers: what to type, what to escape, what errors mean
+- [docs/syntax.md](docs/syntax.md) — the complete marker syntax, keys, parameters, escaping
 - [docs/configuration.md](docs/configuration.md) — every config option
 - [docs/formats.md](docs/formats.md) — the format adapter interface
+- [CHANGELOG.md](CHANGELOG.md) — what changed, with a migration guide
 
 Design rationale is recorded as an ADR in the consuming project, at
 `docs/adr-translatable-prose-content.md` in wikimedia/frontdoor. These documents

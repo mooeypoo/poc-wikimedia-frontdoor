@@ -366,6 +366,11 @@ bits, and let a command generate every locale for you.
 **Don't use it for** long-form pages, or anything where a translator needs the
 whole page as context — those stay hand-authored per locale.
 
+This part covers frontdoor's workflow. For the syntax itself — every form,
+every escape, every error message — read the
+**[writing guide](../packages/banana-content/docs/writing-guide.md)**; it is
+short, and written for content writers.
+
 ### How it fits together
 
 ```
@@ -373,11 +378,12 @@ content-i18n/<path>.md          you write this (English, once)
         │
         │  npm run generate-content-i18n
         ▼
-i18n/content/en.json + qqq.json  extracted for translators
-i18n/content/<locale>.json       translations come back here
+i18n/content/en.json            extracted for translators — generated, never edit
+i18n/content/qqq.json           translator notes — YOU edit this
+i18n/content/<locale>.json      translations come back here
         │
         ▼
-content/<locale>/<path>.md       generated — DO NOT EDIT
+content/<locale>/<path>.md      generated — DO NOT EDIT
 ```
 
 - The base file mirrors the content tree **without** the locale folder:
@@ -386,201 +392,99 @@ content/<locale>/<path>.md       generated — DO NOT EDIT
 - Generated pages carry `i18nGenerated: true`. **Never hand-edit a file with
   that marker** — the next run deletes and rewrites it. Edit the base file.
 - Nothing happens until you run the command. Editing a base file alone changes
-  nothing on the site.
+  nothing on the site — and CI fails until you do (see below).
 
-### The two marks
-
-**A definition** carries the English text and gives it a key. It **renders in
-place** — the text appears exactly where you wrote it:
+### Marking text, in brief
 
 ```md
-# :message[Access open data]{#title qqq="Page H1 and page title."}
-```
+## ::[projects-heading](Wikimedia projects)
 
-**A reference** carries only a key. It resolves to text defined elsewhere:
+::[projects-intro]
+Discover available content, with a [link](https://example.org).
 
-```md
-:message{#title}
-```
+A second paragraph.
+::
 
-`qqq` is the note translators read. Write it for someone who cannot see the
-page: what the string is, where it appears, and anything they must not
-translate. It is required in practice — a missing `qqq` is reported every run.
-
-### Where do I put the definition?
-
-**A definition renders in place.** So write it where the text belongs — in the
-heading, in the paragraph, in the list item, in the table cell:
-
-```md
-## :message[Before you start]{#heading-before-you-start qqq="H2 above general guidance."}
-
-- :message[Check the license of each dataset before you redistribute it.]{#practice-license qqq="Bulleted best-practice item."}
-
-| :message[Data source]{#table-header-source qqq="Table column header."} | :message[Format]{#table-header-format qqq="Table column header."} |
-```
-
-That includes **inside a component attribute**. This works, and it is the
-simplest thing when a component has only a little copy:
-
-```md
-::navigation-card{url="/explorer" title=":message[Lift Wing API]{#card-liftwing-title qqq='Card title. Proper name; not translated.'}"}
+::navigation-card{url="/explorer" title="::[liftwing-title](Lift Wing API)"}
 ::
 ```
 
-Note the **single quotes** around `qqq` — the attribute already uses double
-quotes, so the inner one alternates. See the escaping table below.
+- `::[key](Text)` for one line, anywhere — including inside a component
+  attribute. `::[key]` … `::` for longer text; nothing inside needs escaping.
+- **Keys are global across the site**: the same key on two pages is the same
+  message. Repeat a short string like "Read more" by writing it again with the
+  same key and text; it is translated once. The same key with different text
+  stops the run.
+- You write keys **without** the `content-` prefix; it is added in the message
+  files (`::[projects-heading]…` is stored as `content-projects-heading`).
+- Text that varies by a name: `::define[read-more-on](Read more on {{BIDI:$1}})`
+  once, then `::[read-more-on 1='Wikidata']` wherever it is used. A long message
+  with a name in it closes with `::[/key]` instead of `::`.
+- Messages hold prose only — bold, italics, links, code. Never put a component
+  inside a message; put it around the message instead.
+- Shared strings used on several pages can live in
+  `content-i18n/_shared/common.md`, which produces no page.
 
-### `:::messages` — when the line gets too long
+The [writing guide](../packages/banana-content/docs/writing-guide.md) covers
+each of these with examples, plus the backslash cases (an unbalanced `(` or `)`,
+and `\|` in tables — never inside a multi-line message).
 
-Everything above still works when a component has three attributes of copy. It
-just becomes unreadable:
+### Translator notes (`qqq.json`)
 
-```md
-<!-- don't: one line, two English sentences, two translator notes, url buried -->
-::navigation-card{url="https://meta.wikimedia.org/…/Research:Data" title=":message[Introduction to Wikimedia open data]{#card-intro-title qqq='Navigation card title. Destination is Research:Data on Meta-Wiki.'}" description=":message[Access publicly-available, open-licensed data about Wikimedia projects.]{#card-intro-description qqq='Navigation card description for the Research:Data card.'}" supporting-text=":message{#content-shared-read-more-on p1='Meta-Wiki'}"}
-::
+Every message needs a note telling translators what it is and where it appears —
+written for someone who cannot see the page. In frontdoor these notes live in
+**`i18n/content/qqq.json`, which you edit by hand**. Do not put `qqq='…'` on a
+marker; the command rejects it.
+
+When the command finds a new key with no note, it adds one with the placeholder
+`"Content page message"` and finishes with:
+
+```
+2 missing qqq messages found. Edit these messages in qqq.json according to the style guide:
+  - content-projects-heading
+  - content-projects-intro
 ```
 
-When that happens, lift the definitions into a **`:::messages` block** and leave
-short references behind. The block renders nothing — it exists purely to get the
-prose off the component line:
+Replace each placeholder with a real note. **CI fails while any placeholder (or
+missing note) remains**, so a page cannot be merged undocumented. A good note
+says what the string is, where it appears, and anything that must not be
+translated:
 
-```md
-:::messages
-:message[Introduction to Wikimedia open data]{#card-intro-title qqq="Navigation card title. Destination is Research:Data on Meta-Wiki."}
-:message[Access publicly-available, open-licensed data about Wikimedia projects.]{#card-intro-description qqq="Navigation card description for the Research:Data card."}
-:::
-
-:::navigation-card-grid
-::navigation-card{url="https://meta.wikimedia.org/…/Research:Data" title=":message{#card-intro-title}" description=":message{#card-intro-description}"}
-::
-:::
+```json
+"content-projects-heading": "Heading (H2) above the list of Wikimedia projects on the open-data page."
 ```
 
-Now the card line shows *structure* and the block above shows *content*. Inside
-the block the `qqq` can go back to double quotes, because there is no attribute
-wrapped around it.
-
-**It's a judgement call, not a rule.** Both forms produce identical output and
-identical files for translators — they only ever see `en.json` and `qqq.json`.
-Pick whichever leaves a line you can still read. Rules of thumb:
-
-- One short attribute → define in place.
-- Two or more attributes of real prose → use a block.
-- A long `qqq` → use a block; translator notes crowd a component line fast.
-
-Put each block **immediately before the component it serves**, not all at the
-top of the file. The generator doesn't care; you will, when you come back to
-edit it.
-
-The same applies to any component whose copy lives in attributes —
-`::section-heading{title=…}`, `::api-catalog-wikimedia-section{title=… chip=…}`,
-and so on.
-
-> **One thing to avoid:** defining the text in the body *and* referencing it from
-> the attribute. That renders it **twice** — once as a stray paragraph above the
-> component, once inside it. Either define it in the attribute, or put the
-> definition in a `:::messages` block. Never in ordinary body text.
-
-### Repeating a string
-
-A reference *is* the repeat mechanism. Define once, reference as often as you
-like:
-
-```md
-:::messages
-:message[Access free downloads of wiki content and data.]{#card-dumps-description qqq="Card description for the data-dumps card. Reused by the Bulk downloads card."}
-:::
-
-::navigation-card{url="…" description=":message{#card-dumps-description}"}
-::
-::navigation-card{url="…" description=":message{#card-dumps-description}"}
-::
-```
-
-For a string repeated across **several pages**, define it in
-`content-i18n/_shared/common.md` and reference it by its full key. Keys there
-must start with `content-` (that is how the generator knows it is a cross-file
-reference). A key may be defined **exactly once** anywhere — a second definition
-is an error.
-
-### Variables in a message
-
-When the same sentence differs only by a name or a number, parameterize it
-instead of writing near-duplicate strings. Put `$1` in the text and supply the
-value on each **reference**:
-
-```md
-:::messages
-:message[Read more on {{BIDI:$1}}]{#content-shared-read-more-on qqq="Card supporting text. $1 is the destination site, e.g. Meta-Wiki."}
-:::
-
-supporting-text=":message{#content-shared-read-more-on p1='Meta-Wiki'}"
-supporting-text=":message{#content-shared-read-more-on p1='Wikidata'}"
-```
-
-`{{BIDI:$1}}` keeps a Latin-script name from scrambling the sentence in Hebrew,
-Arabic, or Persian. **Wrap any name, title, or label you drop into a message
-this way** — it does nothing visible in English and prevents a real bug in RTL
-languages.
-
-Values go on the reference, never on a definition inside `:::messages` (that
-definition never renders, so it has nothing to substitute into).
-
-### Multi-paragraph text
-
-Use the block form when one translatable unit spans paragraphs:
-
-```md
-::message{#before-you-start-intro qqq="Two-paragraph intro. The second paragraph links to the User-Agent policy; keep the link."}
-All of the data linked from this page is publicly available and openly licensed.
-
-You do not need an account or an API key to read it.
-::
-```
-
-Don't wrap a bulleted list in one of these — mark each item separately, so
-translators get list items as list items.
-
-### Escaping — the three you will hit
-
-| Situation | Write |
-|---|---|
-| A literal `\|` inside a table cell | `:message[XML \| SQL]{#…}` |
-| Any marker nested inside an attribute | Alternate the quote style: `title=":message[Text]{#key qqq='Note.'}"` |
-| A `"` inside a `qqq` that already uses `"` | `qqq="Refers to the \"EventStreams\" service."` |
-
-There are only ever **two** quoting levels, because the English text sits inside
-`[ ]` rather than quotes. So apostrophes and quotes in the *text itself* need no
-escaping at all — `:message[A project's "best" tools]{#…}` is fine as written,
-even inside an attribute. Only `qqq` is quote-delimited, and alternating covers
-it; backslash-escape only when one note needs both quote styles.
-
-Markdown links need no escaping either: `:message[See the [dumps guide](/dumps) page]{#…}`
-works as written. (Markdown inside an *attribute* renders as plain text, though —
-the run warns you if you do that.)
+The command never changes a note you wrote. If you rename a key, the old note is
+reported as orphaned and left in place — delete or rename it by hand.
 
 ### Running it
 
 ```bash
-npm run generate-content-i18n
+npm run generate-content-i18n      # regenerate — run after every edit
+npm run check:content-i18n         # what CI runs; writes nothing
 ```
 
-Then review the git diff and commit — base file, message files, and generated
-pages together.
+Then review the git diff and commit — base file, `en.json`, `qqq.json`,
+generated pages and `.banana-content-manifest.json` together.
 
-Everything is reported in one pass. Structural problems — an undefined key, a
-key defined twice, a table broken by an unescaped pipe — are **errors**, and
-nothing at all is written. Softer ones — a missing `qqq`, a translation for a
-key you have since renamed — are **warnings**, and the run continues. It also
-refuses to overwrite any page it doesn't own, so it can never eat a
-hand-authored file.
+Everything is reported in one pass. Structural problems — an undefined key, one
+key with two texts, a component inside a message, a table broken by an unescaped
+pipe — are **errors**, and nothing at all is written. Softer ones — a
+translation for a key you have since renamed — are **warnings**, and the run
+continues. It also refuses to overwrite any page it doesn't own, so it can never
+eat a hand-authored file.
 
-Locales appear as their translations arrive (a locale below the configured
-completeness threshold is skipped, and the run tells you so). A locale with no
-message file simply falls back to English, exactly like a missing hand-authored
-file.
+**CI runs `check:content-i18n`** and fails if `en.json` or a generated page is
+out of date with the English source (you edited `content-i18n/` but did not
+re-run the command), or if any message lacks a real `qqq` note.
+
+**Which locales get pages.** A locale gets a page when its
+`i18n/content/<locale>.json` exists **and** it is one of the portal's supported
+languages (`config/contentLocales.mjs`, read from `config/languages.ts`) **and**
+the page meets the completeness threshold. A catalogue for an unsupported
+language is still read — it may be in another language's fallback chain — but
+produces no page; the run lists it. A locale with no page falls back to English,
+exactly like a missing hand-authored file.
 
 ### Making the page appear
 
@@ -597,7 +501,7 @@ every locale, so set `sidebar`, `prev`/`next` and the rest in
 sidebar: false
 ---
 
-# :message[Access open data]{#title qqq="Page H1."}
+# ::[open-data-title](Access open data)
 ```
 
 **Menus are configured, not authored** — exactly as in Parts 3 and 4. Add the page
@@ -622,17 +526,22 @@ will render as a raw key.
 
 1. Create `content-i18n/<path>.md`. The path mirrors the content tree **without**
    the locale folder, so `content-i18n/get-help/faq.md` → `/get-help/faq`.
-2. Write the English, marking translatable segments. Give every definition a
-   `qqq`.
+2. Write the English, marking translatable segments with unique keys.
 3. Run `npm run generate-content-i18n`. Fix anything it reports.
-4. Check the generated `content/en/<path>.md` reads as you intended.
-5. Wire up menus if the page needs to be reachable — nav entry plus its label in
+4. Replace every `"Content page message"` placeholder it added to
+   `i18n/content/qqq.json` with a real note.
+5. Check the generated `content/en/<path>.md` reads as you intended.
+6. Wire up menus if the page needs to be reachable — nav entry plus its label in
    `i18n/en.json`.
-6. Commit the base file, `i18n/content/en.json` and `qqq.json`, the generated
+7. Run `npm run check:content-i18n` — it must pass, as it will in CI.
+8. Commit the base file, `i18n/content/en.json` and `qqq.json`, the generated
    pages, and `.banana-content-manifest.json` together.
 
 Translations arrive later, as `i18n/content/<locale>.json`. Re-run the command and
-that locale's page appears; you do not touch a list anywhere.
+that locale's page appears. CI fails on a translation-only PR until you do.
+
+The [workflow guide](../packages/banana-content/docs/workflow.md) covers the whole
+cycle, CI failures, and converting an existing hand-authored page.
 
 For the design behind all of this, see
 [`adr-translatable-prose-content.md`](./adr-translatable-prose-content.md), and
@@ -653,8 +562,11 @@ system is meant to grow up.
 | Old URL 404s after a rename | Add the mapping to `LEGACY_PATH_REDIRECTS` in `config/contentRedirects.ts`. |
 | My edit to a page under `content/` vanished | That page is generated — it has `i18nGenerated: true`. Edit the base file named in its `sourceFile` frontmatter, then re-run `npm run generate-content-i18n` (Part 5). |
 | I edited `content-i18n/` but the site is unchanged | Nothing regenerates on its own. Run `npm run generate-content-i18n` and commit the result. |
-| A card title also appears as a stray paragraph above the grid | The definition was written in ordinary body text and referenced from the attribute, so it renders in both places. Move the definition into the attribute itself, or into a `:::messages` block (Part 5). |
-| `reference to undefined key "content-…"` | Typo in the key, or it lives in `content-i18n/_shared/` and needs its full `content-…` name, not the short local one. |
+| A card title also appears as a stray paragraph above the grid | The text was written as `::[key](…)` in ordinary body text and used again in the attribute, so it renders in both places. Define it in the attribute itself, or with a `::define[key](…)` line above the component (Part 5). |
+| `reference to undefined key "…"` | Typo in the key. Keys are global, so a key defined on another page or in `content-i18n/_shared/` is written the same way everywhere — without the `content-` prefix. |
+| CI fails with `out of date — re-run the generator` | You edited `content-i18n/` without re-running `npm run generate-content-i18n`. Run it and commit the result. |
+| CI fails with `still has the placeholder documentation` | Replace `"Content page message"` in `i18n/content/qqq.json` with a real note for that key (Part 5). |
+| `Duplicate message keys found: …` | One key has two different texts. Give the different text its own key, or make the texts identical. |
 
 ---
 

@@ -1,6 +1,6 @@
 {
   "@metadata": {
-    "note": "GENERATED FILE - DO NOT EDIT BY HAND. Extracted from content-i18n/ by @wikimedia/banana-content; edit the source text there and re-run the generator."
+    "note": "Translator documentation (qqq) for the content messages in en.json. EDITED BY HAND — not generated. When `npm run generate-content-i18n` finds a key with no entry here, it adds one with the placeholder \"Content page message\"; replace every placeholder with real documentation before merging (CI fails on placeholders). See docs/guide/translatable-content.md."
   },
   "content-experiments-open-data-before-you-start-intro": "Two-paragraph introduction under the Before you start heading. The second paragraph contains an inline link to the User-Agent policy on Meta-Wiki; keep the link and place it where the target language requires.",
   "content-experiments-open-data-card-all-tutorials-description": "Navigation card description for the tutorial-index card.",
@@ -18,9 +18,11 @@
   "content-experiments-open-data-card-metrics-title": "Navigation card title. Destination is a tutorial about page-view and edit metrics.",
   "content-experiments-open-data-card-wikidata-description": "Navigation card description for the Wikidata data-access card.",
   "content-experiments-open-data-card-wikidata-title": "Navigation card title. Destination is the Wikidata:Data access page.",
+  "content-experiments-open-data-get-help-intro": "Two paragraphs under the “Get help with open data” heading. $1 is the name of the site where problems are reported (Phabricator); it is a proper name. Keep the BIDI wrapper, the bold formatting, and the link: its target, /get-help, must not change. The link text is the name of the Get help page.",
   "content-experiments-open-data-heading-before-you-start": "H2 introducing general guidance that applies to every data source on the page.",
   "content-experiments-open-data-heading-commercial": "H2 above cards for paid and high-volume data access options.",
   "content-experiments-open-data-heading-explore-apis": "H2 above a grid of cards linking to API surfaces.",
+  "content-experiments-open-data-heading-get-help": "H2 above the last section of the page, which tells readers where to report data problems and ask questions.",
   "content-experiments-open-data-heading-tutorials": "H2 above cards linking to step-by-step tutorials.",
   "content-experiments-open-data-intro": "Single-sentence intro paragraph directly under the H1.",
   "content-experiments-open-data-practice-bulk": "Bulleted best-practice item. Imperative sentence.",

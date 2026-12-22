@@ -357,9 +357,16 @@ workspace package, driven by
 
 ```bash
 npm run generate-content-i18n                  # extract + generate
-npm run generate-content-i18n -- --check       # validate; write nothing
+npm run check:content-i18n                     # validate + drift check; write nothing
 npm run generate-content-i18n-stubs            # pseudo-localized demo stubs
 ```
+
+Unlike the other generators here, its output **is checked in CI**: the `test` job
+runs `npm run check:content-i18n`, which fails when `i18n/content/en.json`, a
+generated page or the manifest is out of date with the English source, or when a
+message has no real translator note in `i18n/content/qqq.json` (which is
+hand-edited — the command only adds placeholders for new keys). It can afford to:
+with no network calls, a re-run is fully determined by the committed files.
 
 See [translatable-content.md](translatable-content.md) for the model, what to use
 directly versus treat as reference, and what gates a production rollout.

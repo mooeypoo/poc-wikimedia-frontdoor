@@ -24,14 +24,14 @@ test( 'balanced brackets let Markdown links pass through unescaped', () => {
 	)
 	assert.equal( body.trim(), 'See the [dumps guide](/dumps) page' )
 	assert.equal(
-		catalog.messages.get( 'content-page-intro' ),
+		catalog.messages.get( 'content-intro' ),
 		'See the [dumps guide](/dumps) page'
 	)
 } )
 
 test( 'an unbalanced bracket is escaped, and stored unescaped', () => {
 	const { body, catalog } = build( ':message[Close it \\] here]{#k qqq="Q."}\n' )
-	assert.equal( catalog.messages.get( 'content-page-k' ), 'Close it ] here' )
+	assert.equal( catalog.messages.get( 'content-k' ), 'Close it ] here' )
 	assert.equal( body.trim(), 'Close it ] here' )
 } )
 
@@ -45,8 +45,8 @@ test( 'a definition may live inside an attribute value', () => {
 		'::card{url="/x" title=":message[Lift Wing API]{#t qqq=\'Card title.\'}"}\n'
 	)
 	assert.equal( body.trim(), '::card{url="/x" title="Lift Wing API"}' )
-	assert.equal( catalog.messages.get( 'content-page-t' ), 'Lift Wing API' )
-	assert.equal( catalog.documentation.get( 'content-page-t' ), 'Card title.' )
+	assert.equal( catalog.messages.get( 'content-t' ), 'Lift Wing API' )
+	assert.equal( catalog.documentation.get( 'content-t' ), 'Card title.' )
 } )
 
 test( 'text quotes are free inside brackets, and escaped on the way out', () => {
@@ -55,7 +55,7 @@ test( 'text quotes are free inside brackets, and escaped on the way out', () => 
 	const { body, catalog } = build(
 		'::card{title=":message[A project\'s "best" tools]{#t qqq=\'T.\'}"}\n'
 	)
-	assert.equal( catalog.messages.get( 'content-page-t' ), 'A project\'s "best" tools' )
+	assert.equal( catalog.messages.get( 'content-t' ), 'A project\'s "best" tools' )
 	assert.match( body, /title="A project's &quot;best&quot; tools"/ )
 } )
 
@@ -64,7 +64,7 @@ test( 'an attribute value may escape its own delimiter', () => {
 		':message[Streams]{#t qqq=\'It\\\'s a feed; the \\"Dumps\\" service.\'}\n'
 	)
 	assert.equal(
-		catalog.documentation.get( 'content-page-t' ),
+		catalog.documentation.get( 'content-t' ),
 		'It\'s a feed; the "Dumps" service.'
 	)
 } )
@@ -79,11 +79,19 @@ test( 'an unquoted attribute value is an error', () => {
 	assert.match( messages( source.diagnostics, 'error' ).join( '\n' ), /must be quoted/ )
 } )
 
-test( 'parameters must be numbered from p1 without gaps', () => {
-	const source = parse( ':message{#content-shared-x p1="a" p3="c"}\n' )
+test( 'parameters must be numbered from 1 without gaps', () => {
+	const source = parse( ':message{#shared-x 1="a" 3="c"}\n' )
 	assert.match(
 		messages( source.diagnostics, 'error' ).join( '\n' ),
-		/numbered from p1 without gaps/
+		/numbered from 1 without gaps/
+	)
+} )
+
+test( 'the old p1 spelling is rejected with a pointer to the new one', () => {
+	const source = parse( ':message{#shared-x p1="a"}\n' )
+	assert.match(
+		messages( source.diagnostics, 'error' ).join( '\n' ),
+		/written 1='…' \(filling \$1\), not p1='…'/
 	)
 } )
 

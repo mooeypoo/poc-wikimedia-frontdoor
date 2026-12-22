@@ -34,7 +34,7 @@ test( 'a block definition captures multiple paragraphs as one message', () => {
 		''
 	].join( '\n' ) )
 	assert.equal(
-		catalog.messages.get( 'content-page-intro' ),
+		catalog.messages.get( 'content-intro' ),
 		'First paragraph.\n\nSecond paragraph.'
 	)
 	assert.equal( body, 'First paragraph.\n\nSecond paragraph.\n' )
@@ -43,7 +43,7 @@ test( 'a block definition captures multiple paragraphs as one message', () => {
 test( 'parameters on a definition inside a definitions block are an error', () => {
 	const source = parse( [
 		':::messages',
-		':message[Read more on $1]{#k p1="Meta" qqq="Q."}',
+		':message[Read more on $1]{#k 1="Meta" qqq="Q."}',
 		':::',
 		''
 	].join( '\n' ) )
@@ -54,7 +54,7 @@ test( 'parameters on a definition inside a definitions block are an error', () =
 } )
 
 test( 'a reference inside a definitions block is an error', () => {
-	const source = parse( [ ':::messages', ':message{#content-shared-x}', ':::', '' ].join( '\n' ) )
+	const source = parse( [ ':::messages', ':message{#shared-x}', ':::', '' ].join( '\n' ) )
 	assert.match(
 		messages( source.diagnostics, 'error' ).join( '\n' ),
 		/may only contain definitions/
@@ -66,14 +66,22 @@ test( 'an unterminated definitions block is an error', () => {
 	assert.match( messages( source.diagnostics, 'error' ).join( '\n' ), /unterminated/ )
 } )
 
-test( 'local keys are namespaced from the source path', () => {
+test( 'keys are global: the file path plays no part in a key', () => {
 	const source = parse( ':message[Text]{#intro qqq="Q."}\n', { path: 'experiments/open-data.md' } )
-	assert.equal( source.markers[ 0 ].key, 'content-experiments-open-data-intro' )
+	assert.equal( source.markers[ 0 ].key, 'content-intro' )
 } )
 
-test( 'a prefixed key is used verbatim as a cross-file reference', () => {
-	const source = parse( ':message{#content-shared-read-more}\n', { path: 'experiments/x.md' } )
-	assert.equal( source.markers[ 0 ].key, 'content-shared-read-more' )
+test( 'the prefix is added in the catalogue, and an empty prefix adds nothing', () => {
+	const source = parse( '::[intro](Text)\n', { keys: { prefix: '', pattern: /^[a-z0-9-]+$/ } } )
+	assert.equal( source.markers[ 0 ].key, 'intro' )
+} )
+
+test( 'a written key that already carries the prefix is an error', () => {
+	const source = parse( '::[content-intro](Text)\n' )
+	assert.match(
+		messages( source.diagnostics, 'error' ).join( '\n' ),
+		/already starts with the prefix "content-"; write it as "intro"/
+	)
 } )
 
 test( 'a key failing the pattern is an error', () => {
@@ -81,40 +89,65 @@ test( 'a key failing the pattern is an error', () => {
 	assert.match( messages( source.diagnostics, 'error' ).join( '\n' ), /does not match/ )
 } )
 
-test( 'a definitions-only file requires fully-qualified keys', () => {
+test( 'a definitions-only file needs no special key form', () => {
 	const source = parse( ':::messages\n:message[Text]{#local qqq="Q."}\n:::\n', {
 		path: '_shared/common.md',
 		definitionsOnly: true
 	} )
-	const errors = messages( source.diagnostics, 'error' ).join( '\n' )
-	assert.match( errors, /must be a fully-qualified key/ )
-	// The path-derived pattern error would be noise on top of the real problem.
-	assert.doesNotMatch( errors, /does not match/ )
+	assert.deepEqual( messages( source.diagnostics, 'error' ), [] )
+	assert.equal( source.markers[ 0 ].key, 'content-local' )
 } )
 
 test( 'frontmatter is separated from the body and preserved', () => {
 	const source = parse( '---\nstatus: mockup\n---\n\n# :message[Title]{#t qqq="Q."}\n' )
 	assert.deepEqual( source.metadata, { status: 'mockup' } )
-	assert.equal( source.markers[ 0 ].key, 'content-page-t' )
+	assert.equal( source.markers[ 0 ].key, 'content-t' )
 } )
 
-test( 'a key defined twice across files is an error', () => {
-	const options = { format: markdown(), marker: MARKER, keys: KEYS, definitionsOnly: true }
-	const a = parseSource( ':::messages\n:message[A]{#content-shared-x qqq="Q."}\n:::\n', {
-		path: '_a.md', ...options
-	} )
-	const b = parseSource( ':::messages\n:message[B]{#content-shared-x qqq="Q."}\n:::\n', {
-		path: '_b.md', ...options
-	} )
+test( 'the same key with the same text may be written twice, and is stored once', () => {
+	const a = parse( '::[read-more](Read more.)\n', { path: 'a.md' } )
+	const b = parse( 'Intro. ::[read-more](Read more.)\n', { path: 'b.md' } )
 	const catalog = buildCatalog( [ a, b ] )
+	assert.deepEqual( messages( catalog.diagnostics, 'error' ), [] )
+	assert.equal( catalog.messages.size, 1 )
+	assert.equal( catalog.messages.get( 'content-read-more' ), 'Read more.' )
+} )
+
+test( 'texts are compared unescaped, so a table-cell escape is still the same text', () => {
+	const a = parse( '| ::[formats](XML \\| SQL) |\n', { path: 'a.md' } )
+	const b = parse( '::[formats](XML | SQL)\n', { path: 'b.md' } )
+	assert.deepEqual( messages( buildCatalog( [ a, b ] ).diagnostics, 'error' ), [] )
+} )
+
+test( 'the same key with different text is an error naming both places', () => {
+	const options = { format: markdown(), marker: MARKER, keys: KEYS }
+	const a = parseSource( '::[read-more](Read more.)\n', { path: 'a.md', ...options } )
+	const b = parseSource( '::[read-more](Read more!)\n', { path: 'b.md', ...options } )
+	const errors = messages( buildCatalog( [ a, b ] ).diagnostics, 'error' )
+	assert.deepEqual( errors, [
+		'Duplicate message keys found: read-more in a.md:1 and read-more in b.md:1. Ensure that ' +
+		'each unique message has a unique key.'
+	] )
+} )
+
+test( 'inline mode: duplicates must not disagree on qqq', () => {
+	const a = parse( '::[k qqq=\'One.\'](Text)\n', { path: 'a.md' } )
+	const b = parse( '::[k qqq=\'Two.\'](Text)\n', { path: 'b.md' } )
+	const catalog = buildCatalog( [ a, b ], { documentation: 'inline' } )
+	assert.match( messages( catalog.diagnostics, 'error' ).join( '\n' ), /documented differently/ )
+} )
+
+test( 'catalog mode: a qqq attribute is an error, and no missing-qqq warning is given', () => {
+	const catalog = buildCatalog( [ parse( '::[k qqq=\'Note.\'](Text)\n::[j](Text)\n' ) ] )
 	assert.match(
 		messages( catalog.diagnostics, 'error' ).join( '\n' ),
-		/is already defined at/
+		/has a qqq attribute, but documentation lives in the qqq\.json catalogue/
 	)
+	assert.deepEqual( messages( catalog.diagnostics, 'warning' ), [] )
 } )
 
 test( 'a reference to an undefined key is an error', () => {
-	const { catalog } = build( ':message{#content-shared-missing}\n' )
+	const { catalog } = build( ':message{#shared-missing}\n' )
 	assert.match(
 		messages( catalog.diagnostics, 'error' ).join( '\n' ),
 		/reference to undefined key/
